@@ -116,6 +116,37 @@ theorem finrank_liveSpan_le {m : ℕ} (F : FixedFunctions K m) (ε : ℝ) (c : �
   rw [Fintype.card_option, Fintype.card_coe] at h
   exact h
 
+/-- C10. One common span works for any family of represented columns, with each
+column's own error bound. No relation between fitted principal components is assumed. -/
+theorem grid_liveSpan {m : ℕ} (F : FixedFunctions K m) {ε : ℝ} (hε : 0 ≤ ε)
+    (M : Fin m → ℝ) (hM : ∀ i x, |F.φ i x| ≤ M i)
+    {ι : Type*} (c : ι → ℕ) (mc : ι → K → ℝ) (c₀ : ℕ) (hc : ∀ j, c₀ ≤ c j)
+    (h : ∀ j, Represents F (mc j) (c j)) :
+    Module.finrank ℝ (liveSpan F ε c₀) ≤ (live F ε c₀).card + 1 ∧
+    ∀ j, ∃ u ∈ liveSpan F ε c₀, ∀ x, |mc j x - u x| ≤
+      F.η + ε * ∑ i ∈ (live F ε (c j))ᶜ, M i := by
+  refine ⟨finrank_liveSpan_le F ε c₀, fun j => ?_⟩
+  obtain ⟨u, hu, hb⟩ := near_liveSpan F hε M hM (h j)
+  exact ⟨u, liveSpan_mono F ε (hc j) hu, hb⟩
+
+/-- C16. Fix the coordinate functions once for the entire class. With no dimension
+or decay requirement, they represent every bounded column at every reach. -/
+theorem coordinate_representation (κ : ℝ) (hκ : 0 ≤ κ) :
+    ∃ F : FixedFunctions K (Fintype.card K), F.B = κ ∧ F.η = 0 ∧
+      (∀ i c, F.r i c = 1) ∧
+      ∀ (u : K → ℝ) (c : ℕ), (∀ x, |u x| ≤ κ) → Represents F u c := by
+  let e := Fintype.equivFin K
+  refine ⟨⟨fun i x => if i = e x then 1 else 0, fun _ _ => 1, κ, 0,
+    fun _ => antitone_const, hκ⟩, rfl, rfl, fun _ _ => rfl, ?_⟩
+  intro u c hu
+  refine ⟨fun i => u (e.symm i), 0, fun _ => 0, ?_, ?_, ?_⟩
+  · intro x
+    simp [mul_ite]
+  · intro i
+    simpa using hu (e.symm i)
+  · intro x
+    simp
+
 end
 
 end Formal

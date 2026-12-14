@@ -1,22 +1,25 @@
 # Narrative
 
-**Current focus:** run [[chord_noise.formal|chord_noise]], the calibration and noise run that the main step-4 design will be sized from.
+**Current focus:** Establish how much [[modes|persistence]] depends on the [[robustness|choice of redraw order]].
 
 ## Open
 
+### Dependence on the construction
+For the same BERT predictions, would changing the order of redraws change the conclusions? Separate this from the precision of a measurement within one scan. Decide which scan family and tolerance justify the intended interpretation.
+
+### Precision of the model-only answer
+How many paths carry appreciable weight when we retain most of a sentence? Check whether independent lower and upper estimates are close enough to distinguish contrasts. A finite visit is directly accessible. Its distance from the stationary answer needs its own justification.
+
 ### Where the split lies
-How do we find the split between meaning and form? The working answer: a word's form is what its immediate neighbours already settle; its meaning is what can still be told about it from further away, and acts on the near words too. Meaning at a distance is built in the theory; step 4 tests whether it behaves as the theory needs. ([[meaning.formal#Def D11 — meaning and form at reach c|D11]], [[meaning.formal#Asm A3 — fixed functions|A3]])
+Do contrasts that distinguish word senses retain more of their variation at a distance than contrasts of surface form? Use the same modes to examine what a nearby word adds, including its contribution to a persistent reading. Check whether the ranking survives changes to the chosen reaches and whether there is evidence for a natural cutoff. Keep the spectrum visible even if there is none.
 
 ### The prior
-Meaning is measured against a prior: what the model predicts at the slot when nothing about the sentence is known. Two candidates: the scramble with nothing pinned, which may never settle and so can depend on an arbitrary choice; and the model's full-context prediction averaged over real sentences, which depends on the sample. The choice never changes form, nor how meaning changes with distance. For distinctions it can add at most one contrast that never fades, and step 4 can measure whether it does. ([[meaning.formal#Def D10 — log-update|D10]], [[meaning.formal#Clm C12 — what the prior changes|C12]], [[meaning.formal#Clm C15 — distinctions under a change of prior|C15]])
-
-### Step 4: chord_reach
-Check the theory in BERT: whether the scramble settles, how far meaning reaches, whether the far contrasts are a fixed set, and whether they track word senses. The first design, [[chord_reach.formal|chord_reach]], stopped at its pilot: its plateau check, read over the whole vocabulary, was far too noisy to size. The plateau is now read on the candidate words, and a short re-analysis of the pilot, [[pilot_floor.formal|pilot_floor]], found that 64 chains already meet the plateau check's noise target for most sentences. A second design was withdrawn before running: an independent review found thresholds set by convention and noise sources left unmeasured. Step 4 is now split. First [[chord_noise.formal|chord_noise]], about an hour: it runs every estimator on a synthetic Markov model where each answer is known, and measures BERT's noise across independent pools of chains, the drift on the window, how much the reach changes the chord, and the noise of the corpus prior. It decides nothing about the theory. Then the main design, written from those measured numbers. It also re-checked the three stored observations, which reproduced. The design fixes the [[meaning.formal#Def D13 — receiver class|candidate set]] the far contrasts are read over; taking the top of the full-context guess truncates the vocabulary, which affects rank estimates. ([[meaning.formal#Asm A1 — plateau|A1]], [[meaning.formal#Asm A2 — coherence|A2]], [[meaning.formal#Asm A3 — fixed functions|A3]])
+The old chord still needs a baseline. Its two candidates are an unconstrained redraw chain and the average prediction over real sentences. The new modes cancel a common prior but depend on which contexts we average over. Compare the free population with a corpus matched for length, position and selection. Check how much the interpretation depends on this choice.
 
 ## Later
 
 ### Finish Lean coverage
-Six results are machine-checked only in part; the rest of each is a short argument on paper: [[meaning.formal#Def D6 — chord chain|D6]], [[meaning.formal#Clm C7 — reading in a joint|C7]], [[meaning.formal#Clm C10 — the live spans are nested and small|C10]], [[meaning.formal#Clm T3 — the hidden tree satisfies A3|T3]], [[meaning.formal#Clm C11 — receiving and sending in a joint|C11]], [[meaning.formal#Clm C15 — distinctions under a change of prior|C15]].
+Finish the permutation case and the sampling interval. Complete the proof from covariance matrices through the generalised eigenbasis to reconstruction and ordered bounds. Preserve the existing proofs for the original distance split and finish the remaining gaps in the chord and reference models.
 
 ### Fisher pullback
 Locate the meaning/form split inside the model's layers.
@@ -25,25 +28,47 @@ Locate the meaning/form split inside the model's layers.
 How much the results depend on how BERT was masked in training. ([[meaning.formal#Def D2 — single-site conditional|D2]])
 
 ## Next step
-Run [[chord_noise.formal|chord_noise]] (about an hour); then write the main step-4 design from its numbers.
+Check whether the score-specific bound can be made informative for BERT. Compare it with the worst-case bound from local log odds. The paired edit pilot remains a separate check on estimation within one scan.
 
 # Formal
 
 ## Open
 
+### Dependence on the construction
+
+- Fix [[robustness.formal#Def D1 — family of constructions|the scan family]], $S,g$ and a tolerance. Bound the [[robustness.formal#Clm C3 — scan sensitivity of persistence|stationary spread]] using [[robustness.formal#Clm C2 — propagate only discrepancies visible to the score|propagated loss differences]] or [[robustness.formal#Clm C1 — a reference from spot odds|local odds defects]]. Control the remaining dependence on initialisation and the variance denominator. Distinguish this from [[meaning.formal#Clm C11 — receiving and sending in a joint|receiving versus sending]].
+
+### Precision of the model-only answer
+
+- Compare [[edits.formal#Clm C1 — fixed lower bound and paired improvement|paired upper bounds]] at even lags. Inspect [[edits.formal#Clm C2 — interpretation of the pilot|precision, actual moves and cost]] before proposing a fresh run.
+- Bound the [[conditioning.formal#Clm C13 — persistence from local score changes|remaining score covariance]] at finite lag and account for outer sampling error. Control [[conditioning.formal#Clm C14 — fixed orders can retain unwanted information|order dependence]]. Compare cost per useful bound with the staged pilot.
+- Measure [[staged.formal#Clm C1 — precision across the panel|individual and simultaneous widths]] and [[staged.formal#Clm C2 — disagreement and ancestry|disagreement and ancestry]] for the frozen panel.
+- Compare [[conditioning.formal#Clm C11 — persistence after resampling|staged resampling]] with the independent batch at fixed $Q_t,S,g$. Track distinct ancestors and normalised disagreement at matched cost. Do not apply the independent-path rate to descendants.
+- Measure [[precision.formal#Clm C1 — precision for one finite visit|interval width]] and [[precision.formal#Clm C2 — source of uncertainty|path disagreement]] per budget for the fixed pilot contrast.
+- Fix [[conditioning.formal#Def D1 — common receiver visit|$Q_t$ or $Q_*$]], $S,g,m$. Use [[conditioning.formal#Clm C4 — conditional readout|corrected cell means]] for the [[modes.formal#Clm C13 — consistency between successive reaches|successive residuals]]. Compare [[modes.formal#Def D6 — readout before averaging|pinned predictions]] and fresh proposals by [[conditioning.formal#Clm C6 — persistence bracket|held-out bounds]]. Include [[modes.formal#Clm C11 — pinning can change the stationary answer|the stationary pinning counterexample]] as a check.
+- For [[conditioning.formal#Clm C7 — finite batch error|the width]], replace the worst-case weight floor by a bound using the distribution of $\sum_i W_i$. Control [[conditioning.formal#Clm C9 — independent outer pairs|outer uncertainty]] separately. For fitted [[conditioning.formal#Clm C10 — ordered mode bounds|spectral bounds]], require simultaneous control over the retained subspace before inferring an ordering from data.
+- Bound [[conditioning.formal#Clm C8 — changing the context law|finite-visit drift]] at fixed contrasts. Assess whether [[conditioning.formal#Clm C2 — stationary and finite populations|the contraction bound]] is informative. Quantify sensitivity to scan and visit conventions.
+
 ### Where the split lies
-Construction: meaning at reach $c$, [[meaning.formal#Def D11 — meaning and form at reach c|D11]]; tested through [[meaning.formal#Asm A3 — fixed functions|A3]] and [[meaning.formal#Def D12 — reconstruction summary|D12]].
+
+- Fix [[modes.formal#Def D4 — reach weighting and support|the analysis inputs]] $K,Q,G,w$, numerical rank, contrasts and evaluation split. Estimate [[modes.formal#Clm C3 — modes ordered by persistence|$(\lambda_i,g_i)$]]. Bound changes in [[modes.formal#Clm C4 — reconstruction and identifiable subspaces|whole spectral blocks]] under resampling, rank and grid changes. Is there a stable gap justifying [[modes.formal#Def D5 — selecting a persistent component|a cutoff]]?
+- For [[modes.formal#Asm A1 — linguistic interpretation of persistence|the matched comparison]] $\delta$, bound [[modes.formal#Clm C12 — comparison of two prediction scores|differential prediction error]] $|\Delta_e|$ and sampling error separately. Does the lower bound on $\delta$ exceed zero?
+- For fixed $j$, vary $S$ in [[modes.formal#Clm C5 — decomposing a nearby contribution|the increment]] $\Delta_{j\mid S}$. Report contributions, offsets and residual outside $L$. Compare [[meaning.formal#Def D11 — reach profile and local remainder|the far update]] $m_c$ on the same pairs. Invoke [[meaning.formal#Clm C10 — nesting and the common dimension bound|the dimension bound]] only with specified [[meaning.formal#Asm A3 — fixed functions|constraints]] beyond [[meaning.formal#Clm C16 — the unrestricted representation fits every bounded family|the coordinate representation]].
 
 ### The prior
-Choose $\nu$ in [[meaning.formal#Def D10 — log-update|D10]]: the chain prior $\rho_\varnothing$ or the corpus prior [[meaning.formal#Def D17 — corpus prior|D17]]. What the choice changes is bounded by [[meaning.formal#Clm C12 — what the prior changes|C12]] and [[meaning.formal#Clm C15 — distinctions under a change of prior|C15]]; in a joint both equal the marginal ([[meaning.formal#Clm C7 — reading in a joint|C7]], [[meaning.formal#Clm C14 — the corpus prior in a joint|C14]]).
 
-### Step 4: chord_reach
-Calibration and noise: [[chord_noise.formal]]. On [[meaning.formal#Def R1 — Markov reference model|R1]] it checks the chord ([[chord_noise.formal#Cal K1 — the chord is unbiased|K1]]), its $1/R$ noise ([[chord_noise.formal#Cal K2 — noise falls as one over R|K2]]), the drift statistic for [[meaning.formal#Asm A1 — plateau|A1]] ([[chord_noise.formal#Cal K3 — the drift statistic|K3]]), meaning energy ([[chord_noise.formal#Cal K4 — meaning energy recovered|K4]]), a planted label ([[chord_noise.formal#Cal K5 — a planted label recovered|K5]]), corpus-prior noise for [[meaning.formal#Def D17 — corpus prior|D17]] ([[chord_noise.formal#Cal K6 — corpus prior noise as predicted|K6]]) and the reach effect behind [[meaning.formal#Def D12 — reconstruction summary|D12]] ([[chord_noise.formal#Cal K7 — reach effect recovered|K7]]); on BERT it measures noise ([[chord_noise.formal#Pred P1 — BERT chains are independent|P1]], [[chord_noise.formal#Pred P2 — BERT meaning noise falls as one over R|P2]]) and feeds the main design through [[chord_noise.formal#Dec X1 — sizing law|X1]] to [[chord_noise.formal#Dec X4 — log bias in doubt|X4]]. The main design, testing [[meaning.formal#Asm A1 — plateau|A1]], [[meaning.formal#Asm A2 — coherence|A2]] and [[meaning.formal#Asm A3 — fixed functions|A3]] on grouped laws ([[meaning.formal#Def D18 — candidate coarsening|D18]]), is not yet written.
+- Compare [[modes.formal#Def D1 — full score and reference population|$Q$]] under free visits and corpus selection at matched length, position and receiver selection. Check [[modes.formal#Clm C10 — memorisation under a finite reference law|cell uniqueness and rank]]. The free-path weights require the model's trace law.
+- For [[meaning.formal#Def D10 — log-update|the log update]] $I_S$, compare $\rho_\varnothing$ with [[meaning.formal#Def D17 — corpus prior|the corpus prior]] $\nu_\omega$ under [[meaning.formal#Clm C7 — reading in a joint|stationary visits]] and [[meaning.formal#Clm C14 — the corpus prior in a joint|a matched corpus law]] $\omega=p$. Verify the [[meaning.formal#Clm C15 — distinctions under a change of prior|common shift]] required for [[meaning.formal#Clm C12 — what the prior changes|prior cancellation across reaches]] and [[modes.formal#Clm C2 — cancellation of the prior|centred score invariance]].
 
 ## Later
 
 ### Finish Lean coverage
-[[meaning.formal#Def D6 — chord chain|D6]], [[meaning.formal#Clm C7 — reading in a joint|C7]], [[meaning.formal#Clm C10 — the live spans are nested and small|C10]], [[meaning.formal#Clm T3 — the hidden tree satisfies A3|T3]], [[meaning.formal#Clm C11 — receiving and sending in a joint|C11]], [[meaning.formal#Clm C15 — distinctions under a change of prior|C15]]: from `lean-status: partial` to `full`.
+
+- Specialise the history sums to permutation prefixes and prove positive cell mass for [[conditioning.formal#Clm C4 — conditional readout|the endpoint identity]]. Apply the range and radius calculations to [[conditioning.formal#Clm C9 — independent outer pairs|all three readings]]. Lift the scalar bounds to [[conditioning.formal#Clm C10 — ordered mode bounds|the ordered spectrum]].
+- Encode [[meaning.formal#Def D6 — chord chain|the pinned sweep]] using [[conditioning.formal#Clm C1 — free sweeps|the free-scan lemmas]], [[meaning.formal#Clm C7 — reading in a joint|the log identities]], [[meaning.formal#Clm C11 — receiving and sending in a joint|chord substitution]] and [[meaning.formal#Clm C15 — distinctions under a change of prior|live-span inclusion]].
+- Derive the inputs to [[meaning.formal#Clm M1 — reach in the Markov model|the Markov expansion]], [[meaning.formal#Clm T1 — reach in the hidden tree|the subtree mixture]] and [[meaning.formal#Clm T4 — random trees and emissions|the observed mixture]]. Assemble [[meaning.formal#Clm T3 — the hidden tree satisfies A3|the rate family]].
+- Prove [[modes.formal#Def D2 — conditional prediction of the full score|cell-mean equivalence]]. Connect [[modes.formal#Def D3 — persistence profile|covariances]] to [[modes.formal#Clm C1 — loss from forgetting context|scalar loss]]. Prove [[modes.formal#Clm C3 — modes ordered by persistence|spectral existence]] on $L$, [[modes.formal#Clm C4 — reconstruction and identifiable subspaces|block invariance and reconstruction]] and [[modes.formal#Clm C6 — error of a chain predictor|the visit-law and normalised error identities]].
 
 ### Masking-regime sensitivity
-Dependence of [[meaning.formal#Def D2 — single-site conditional|D2]] on the masking regime; not formalised.
+
+Specify a matched family of training regimes for [[meaning.formal#Def D2 — single-site conditional|the spot predictions]] $F$. Bound or estimate changes in persistence at fixed $Q,K,G,w$.

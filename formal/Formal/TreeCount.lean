@@ -73,5 +73,18 @@ theorem tree_height_bounds {q p c D : ℕ} (hq : 1 < q) (hc : 0 < c) (hD : Nat.l
   · have hspec : BlockWithin (q ^ hc') (p % q ^ hc') c :=
       Nat.findGreatest_spec (P := fun h => BlockWithin (q ^ h) (p % q ^ h) c) hD (hP _ hk)
     exact le_of_blockWithin (Nat.mod_lt _ (pow_pos hq0 hc')) hspec
+/-- T3. A zero eigenvalue still has weight one at height zero. The height bound
+forces positive height once the reach is at least the branching factor. -/
+theorem zero_mode_bound {q h c : ℕ} (h1 : c < q ^ (h + 1)) :
+    Antitone (fun t : ℕ => if t < q then (1 : ℝ) else 0) ∧
+      (0 : ℝ) ^ h ≤ if c < q then 1 else 0 := by
+  constructor
+  · intro a b hab
+    dsimp
+    split_ifs <;> norm_num
+    omega
+  · cases h with
+    | zero => simp at h1; simp [h1]
+    | succ h => simp only [zero_pow (Nat.succ_ne_zero h)]; split <;> norm_num
 
 end Formal

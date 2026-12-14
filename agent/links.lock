@@ -1,0 +1,4334 @@
+{
+ "handovers": {
+  "edits": {
+   "edits.formal.md": "# Persistence after editing a free history — formal\nTarget: @C1, @C2\n\n### Def D1 — matched edit chains\nuses: @staged.D1 @staged.D2 @conditioning.D1 @conditioning.D5 @conditioning.C12\nsignature: Reuse the complete staged $(m,n,t)=(64,4000,1)$ sample, its original iid outer pairs, frozen 32 contrasts, free histories $\\omega_0$ and matched ordinary and conditional scores $b,d$. $S=F_2$, $Q=Q_1$. For each unit run @conditioning.D5 from two copies of $\\omega_0$ with $\\rho\\in\\{0,1/4\\}$ and independent new streams. Observe $z_{\\rho,j}$ after $j\\in J=\\{2,4,8,16,32,64\\}$ attempted transitions. Both chains start at $z_0$. All contrasts share the trajectories. Primary comparison is is/are at $(1/4,64)$ against staged. Secondary analyses share observations.\n\n### Def D2 — paired measurements\nuses: @D1 @conditioning.C6 @conditioning.C9 @conditioning.C13\nsignature: For a unit and its independent mate (prime), let $v=(z_0-z_0')^2/2$, $h=(d-d')^2/2$, $e=((z_0-b)^2+(z'_0-b')^2)/2$ and\n$$s_{\\rho,j}=\\big[(z_{\\rho,j}-z_0)^2+(z'_{\\rho,j}-z'_0)^2\\big]/4.$$\nWrite $V=\\mathbb E v>0$, $B=\\mathbb E e$, $H=\\mathbb E h$, $G_{\\rho,j}=\\mathbb E s_{\\rho,j}$. Count proposals, acceptances, changed hidden endpoints, changed orders and masked sequence evaluations separately. Keep every rejection and self-transition.\n\n### Clm C1 — fixed lower bound and paired improvement\nuses: @D1 @D2 @conditioning.C6 @conditioning.C11 @conditioning.C12 @conditioning.C13\nFor each contrast and even lag,\n$$1-B/V\\le R\\le U_{\\rho,j}=1-G_{\\rho,j}/V,\\qquad\nU_{\\rho,j}-(1-B/V)=(B-G_{\\rho,j})/V.$$\nStaged upper minus edit upper is $\\mathbb E[h-v+s_{\\rho,j}]/V$. Local upper minus mixed upper is $\\mathbb E[s_{1/4,j}-s_{0,j}]/V$.\nproof: The staged ordinary batch is independent of the free history given the visible words. Apply @conditioning.C6 and @conditioning.C11. Each edit arm has the required conditional initial law by @conditioning.C12, so $G_{\\rho,j}=D_{j/2}$ in @conditioning.C13. Subtract the bounds. All readings have unbiased pair means under repeated full sampling. Ratios of sample means need not be unbiased. Holding $b$ fixed isolates changes in the upper bound. A residual gap combines predictor error and remaining conditional covariance.\n\n### Clm C2 — interpretation of the pilot\nuses: @D1 @D2 @C1 @precision.C1 @conditioning.C9 @conditioning.C13 @conditioning.C14\nFor a fresh fixed comparison with score range length $D$, the ranges of $v,e,s$ have widths at most $r=(D^2/2,D^2,D^2/2)$. With limits $(V^\\pm,B^\\pm,G^\\pm)=(\\bar v,\\bar e,\\bar s)\\pm r\\sqrt{3/(4n\\delta)}$ and $V^->0$, a conservative enclosure is\n$$[\\max(0,1-B^+/V^-),\\ \\min(1,1-\\max(0,G^-)/V^+)].$$\nReturn $[0,1]$ for unresolved variance or conflicting limits. No fresh confirmation from already inspected data.\nproof: The staged predictor lies in the same interval by convexity (@precision.C1). Bound each squared difference, then use the midpoint, independent-pair and union arguments of @conditioning.C9. On simultaneous coverage apply @C1. Pair-level standard errors describe repeat-sampling variability. Reused data make screens exploratory. Improvement of at least $0.10$ is the working decision scale, separate from a total width of $0.10$. Order preservation can leave a strict gap (@conditioning.C14). High acceptance or an empirical plateau cannot certify mixing (@conditioning.C13).\n",
+   "edits.md": "# How much of the starting sentence survives?\n\n## Does editing beat resampling?\n\nStart from the very same histories as the staged pilot. Keep its prediction from the visible words and change how we estimate the upper bound. The [[edits.formal#Clm C1 — fixed lower bound and paired improvement|paired comparison]] measures how much tighter the upper bound gets without crediting the method for easier sentences.\n\nA drop of a tenth of the persistence scale would justify checking the result on fresh histories. Even a large drop can leave too much room between the bounds. If the upper bound keeps falling while the gap remains wide, the estimate from visible words may also need attention.\n\n## What does a flat curve mean?\n\nOne [[edits.formal#Def D1 — matched edit chains|chain]] edits only hidden neighbours. The other occasionally proposes a whole history. If those proposals change the order and lower the upper bound enough to justify their cost, retaining the original history was expensive in precision. If almost all are rejected, we have learned why this particular escape route rarely helps.\n\nCount [[edits.formal#Def D2 — paired measurements|actual changes]] as well as acceptances. A proposal can return the same word. Even frequent changes can leave information about the original history intact. A [[edits.formal#Clm C2 — interpretation of the pilot|flat curve]] alone cannot establish that the remaining variation comes from the visible words.\n",
+   "prompt.md": "# Paired pilot of local history edits\n\nImplement and run this fixed pilot on the machine with the staged resampling run. Return report.md. Preserve the earlier run unchanged. No extra BERT training, particle batches, tuning or fresh outer sentences.\n\n- **edits.C1** — Does the edit upper bound move toward the same lower bound? Measure the improvement relative to staged resampling and the change from adding whole-history proposals.\n- **edits.C2** — How much does that improvement cost? Do proposals actually change the history and its score? Report uncertainty and what the pilot leaves unresolved.\n\n## Inputs and matching\n\nUse all 4,000 original independent pairs (8,000 units) of the staged m=64, n=4000, t=1 run in /mnt/storage/simonelusetti/lion/forge/xps/1ea9451d/f709adb1/. Its code is in /home/simonelusetti/lion/experiments/staged_precision/. A relocated copy with matching hashes is fine. Verify SHA-256 and chunk integrity.\n\n- artifact_SHA256.json — 3620afde40504b645cbe0e349e214f57112b44da12f51dceea057f050d9c71fb\n- triple_0_pairs.csv — b0c2b6ac7d3e1b8df1abf7e83fc2a57db60333c40e362faf16d8af984de090e8\n\nFor each unit load its actual free trajectory, both final orders, all drawn tokens, endpoint logits and staged scores b (independent ordinary batch) and d (conditional batch containing the free path). Match original unit and pair IDs. If a necessary trajectory field is missing, deterministic replay from the original code and seeds is allowed only if the saved draws and scores can be verified within the budget. No substitutes, selective omissions or new outer draws. If matching fails, stop and report the missing data.\n\nUse google-bert/bert-base-uncased model and tokenizer revision 86b5e0934494bd15c9632b12f734a8a67f723594. Match the staged evaluation mode, float32 deterministic inference, eager attention, dropout, TF32 and autocast off. Use float64 for log probabilities, sampling and statistics. Nine interior tokens numbered 1–9 between [CLS] and [SEP], segment zero, attention on. Allow all vocabulary IDs except tokenizer special IDs and full matches of \\[unused[0-9]+\\]. A spot prediction masks only the updated site. Use full softmax over allowed IDs. No truncation. Read all 32 scores from one mask at site 5 as left logit minus right logit. Verify the panel against the tokenizer and original run.\n\n|#|Left word|Left ID|Right word|Right ID|\n|---|---|---|---|---|\n|1|is|2003|are|2024|\n|2|was|2001|were|2020|\n|3|has|2038|have|2031|\n|4|does|2515|do|2079|\n|5|this|2023|these|2122|\n|6|that|2008|those|2216|\n|7|he|2002|she|2016|\n|8|him|2032|her|2014|\n|9|township|3545|restricting|26996|\n|10|fatima|27596|fabrication|25884|\n|11|avid|18568|strawberry|16876|\n|12|serbs|16757|relevance|21923|\n|13|ethernet|26110|sociologist|25106|\n|14|utilization|27891|mike|3505|\n|15|instrumental|6150|vary|8137|\n|16|kicking|10209|cleanup|27686|\n|17|hides|17382|darkly|27148|\n|18|rancho|18123|coconut|16027|\n|19|attend|5463|ecclesiastical|12301|\n|20|homogeneous|24854|drown|19549|\n|21|rodriguez|9172|thousands|5190|\n|22|luggage|17434|desmond|16192|\n|23|series|2186|altitude|7998|\n|24|reinstated|18671|duly|25073|\n|25|brasil|21133|dared|15048|\n|26|eastern|2789|contracted|11016|\n|27|megan|12756|ghost|5745|\n|28|citizenship|9068|fingertips|12206|\n|29|medication|14667|retaliation|18695|\n|30|massive|5294|primarily|3952|\n|31|disconnected|23657|varying|9671|\n|32|chopra|28826|chunk|20000|\n\nThe target per contrast is Var(E[z given a])/Var(z) at the original finite visit. The six visible tokens a are sites 1,2,3,7,8,9. The hidden neighbours are sites 4 and 6. The receiver is 5.\n\n## Trace and transition rules\n\nA free path starts with nine independent uniform allowed IDs, makes one preliminary sweep, then a complete sweep followed by the prefix of a third sweep strictly before site 5. Each sweep has a fresh uniform permutation and draws from current spot predictions. Save the state just after the preliminary sweep. The **schedule** is the complete second sweep plus third prefix. Mark only the last occurrence in that schedule of each visible site. The log weight log W is the sum of the six log probabilities of the actual tokens at marks immediately before their draws. Keep the free path's actual values, including overwritten tokens. Cache each realised log probability, including unmarked draws.\n\nFrom identical copies of each free history run two separate chains. Use 64 attempted steps per chain, with refresh probability 0 in the local arm and 1/4 in the mixed arm. Use a fresh independent coin each step. Use master seed 20261215 with independently derived streams keyed by original pair, unit, arm, step and purpose. Save the derivation. No burn-in. At each step draw an independent uniform U in (0,1) and accept if log U ≤ min(0, proposed log ratio). On rejection keep the complete old trace. Count self-proposals and rejections as steps.\n\n1. **Local move.** Choose site 4 or 6 uniformly. Find its last draw h in the current schedule. Propose a token from the spot distribution at the state immediately before h. Keep every other realised token and the current orders fixed. Replay the subsequent states with that substitution, scoring the existing later draws under their changed contexts. The log ratio is the sum of proposed minus current log probabilities strictly AFTER h, including both marked and unmarked draws. An empty suffix gives zero. The probability at h cancels. On acceptance update the entire affected cache, including the realised probability at h and all later marked contributions to log W.\n2. **Whole-history move.** Start afresh, including the uniform start, preliminary sweep and both new final orders. Use the same free procedure except at the six newly marked draws, where the corresponding value from a is forced. Earlier draws of those sites remain ordinary. Compute log W for the new path under the unforced spot predictions. The log ratio is new log W minus current log W. On acceptance replace the entire history and cache. No particle resampling in either arm.\n\nKeep visible tokens fixed at every endpoint. Read scores at attempted lags 2,4,8,16,32,64. Use the same chain for all lags and words. Reuse unchanged endpoint logits safely. Save per-attempt move type, log ratio, acceptance, whether the hidden endpoint changed, whether the schedule changed, and per-lag scores. A changed schedule means a different ordered list of actual updates, ignoring the unused third-sweep tail.\n\n## Checks and resource ceiling\n\nBefore model work, exercise the actual transition and analysis routines on tiny enumerated cases, tolerance 1e-9.\n\n- A hidden fair sign is drawn, then a visible sign copies it with probability 3/4. The score is the hidden sign. Given the visible sign, order states as match, mismatch. For this one-hidden-site test, local and whole proposals both draw a fair sign. Both transition matrices must equal the matrix with rows (5/6, 1/6) and (1/2, 1/2). Verify detailed balance for (3/4,1/4), persistence 1/4 and upper bound 1/4 + (3/4) × (1/3)^j at even lag j. Check a stale current weight after an accepted local edit would fail the reverse whole-history ratio.\n- With a fair sign independent of the visible tokens and independently refreshed each step, the upper bound is zero at every positive even lag. With a fair sign revealed by the visible words, score differences vanish and persistence is one. A frozen hidden sign independent of the evidence has upper bound one but true persistence zero. Verify zero variance returns an unresolved interval.\n- Check empty suffix, repeated sites, a changed prefix length, self-proposals, and rejection retaining every old cache entry. For a schedule with an unmarked draw after h, check the implemented ratio against the full free-path probability times the reverse proposal divided by the forward counterpart. Check reversal of a word pair preserves all squared readings.\n\nRecompute the original is/are means of v, l, h below before any edits. Match 3.4510346775, −0.2447335868, 2.8127144871 within 1e-6 from saved values. On the first 16 units replay every original log probability and audit caches against full recomputation after each step in both arms. Check saved scores and recomputed per-token log probabilities within 1e-4 absolute, record maximum discrepancies. Check all visible endpoints, finite logits, probabilities and complete pair counts. Stop on failure, document the failing case and withhold affected conclusions.\n\nCap production at 8,000 × 2 × 64 attempted edits. With cached current terms each proposal needs at most 26 masked sequence evaluations (9 preliminary + 17 scheduled), plus at most 12 checkpoint readouts per unit and 18 initial cache/readout evaluations. Allow up to 100,000 extra evaluations for validation or replay. State the total ceiling of 26,964,000 evaluations before running. Count actual single-sequence evaluations separately from batched calls, validation, time and peak memory. Batch across independent units. No extra runs or stopping based on scores. On interruption preserve exact stream states for resumption. Report incomplete work without extrapolating a pass.\n\n## Analysis\n\nFor each original pair, primes denote the mate. For each contrast let z be the free score, z_j the current score in one arm. Compute\n\n    v = (z-z')²/2\n    e = ((z-b)² + (z'-b')²)/2\n    l = v-e\n    h = (d-d')²/2\n    s = ((z_j-z)² + (z'_j-z')²)/4\n\n**edits.C1.** With V = mean(v) > 0, report raw staged lower L = 1−mean(e)/V and upper A = mean(h)/V, edit upper U = 1−mean(s)/V, raw gap U−L, and improvement A−U. Positive improvement favours edits. Report local U minus mixed U at the same lag and change since the preceding checkpoint. Do not clip raw estimates or enforce monotonicity. The population upper decreases weakly at even lags. Finite estimates may fluctuate. If V ≤ 0, mark ratios unresolved.\n\nPrimary screen fixed before edits: is/are, mixed arm at lag 64 versus the staged upper. A drop of at least 0.10 with a primary diagnostic half-width at most 0.05 is worth a fresh matched check. Otherwise defer a follow-up decision if noise is large. Separately flag a raw gap in [0,0.10]. Negative gaps signal estimation noise or error, never success. Other lags and contrasts are descriptive. A wide gap cannot distinguish a weak lower predictor from slow exploration by itself.\n\n**edits.C2.** Use original outer pairs as the independent units for uncertainty. For each mean report sample SD over pairs divided by √4000. For a ratio mean(x)/V report approximate paired SE as sample SD of x−(mean(x)/V)v divided by V√4000. Use x=h−v+s for improvement, e−s for the gap, and s_mixed−s_local for the arm difference. Use the same pairing for lag changes. Give estimate ±1.96 SE for the primary improvement as an exploratory diagnostic. Flag a half-width above 0.05 as too noisy to resolve small gains. No claims of independent replications across contrasts, lags or arms.\n\nFor continuity report the conservative range calculation for the primary comparison's persistence only. With final prediction-head LayerNorm dimension p, scale γ and decoder row difference r, verify the score range length D = 2√p ‖γ ⊙ r‖₂ applies as in the original run. For V, B=mean(e), G=mean(s) use plus/minus radii (D²/2,D²,D²/2) × √(3/(4n × 0.05)), n=4000. For Vminus > 0 the limits are max(0,1−Bplus/Vminus) and min(1,1−max(0,Gminus)/Vplus). On conflict or unresolved variance return [0,1]. Withhold if the range cannot be justified. These are nominal fresh-sample limits. Previous inspection of this sample makes this an exploratory study. Do not certify a selected contrast or infer stationarity.\n\nFor each arm and checkpoint give cumulative attempted, accepted and hidden-endpoint-changing moves by type, accepted schedule changes and fraction of units with no hidden endpoint change so far. Distinguish self-proposals from real changes. Give actual cumulative evaluation cost per unit and wall time. Compare arms at like lag and at the largest measured checkpoints within the smaller final per-unit evaluation budget. Include the two actual costs. If none fit, state that. The staged reference cost was 23,576,370 masked evaluations for both old batches and the free paths combined. Keep sunk work separate. Do not call the old and new methods cost-matched without a cost breakdown.\n\n## Return report.md\n\nUnder edits.C1 include the primary result first, full is/are trajectory, all 32 final comparisons, and a compact table for every word pair and checkpoint with moment means, SEs, raw bounds, paired improvements, gaps and arm differences. Under edits.C2 include all controls with expected and observed values, the range calculation and inputs, acceptance and cost tables, deviations, uncertainty, numerical limitations and anything missing even on early termination. State what the observations support and what remains unresolved. Include model, tokenizer, panel and data verification, seed scheme, hardware, software versions, code and result paths and hashes, run command and counts. Keep raw paired readings and traces available for audit. The report must be interpretable without the other machine.\n"
+  },
+  "precision": {
+   "precision.formal.md": "# Precision at a fixed budget — formal\nTarget: @C1, @C2\n\n### Def D1 — pilot population\nuses: @meaning.D1 @meaning.D2 @meaning.D11 @conditioning.D1 @modes.D1 @modes.D3\nsignature: $m,n\\in\\mathbb N_{>0}, t\\in\\mathbb N_0$. Fix google-bert/bert-base-uncased in evaluation mode, $V$ all token IDs except tokenizer special IDs and unused placeholders, $P=\\{-4,\\ldots,4\\}$, $S=F_2$, $K=(\\mathrm{is},\\mathrm{are})$. $Q=Q_t$ (@conditioning.D1). With uniform prior $z=Z_1-Z_2=\\log(f_0(\\mathrm{is})/f_0(\\mathrm{are}))$. $V_z=\\operatorname{Var}_Q z>0$ required for $R=\\operatorname{Var}_Q(\\mathbb E[z\\mid X_S])/V_z$.\n\n### Def D2 — independent readings\nuses: @D1 @conditioning.D2 @conditioning.D3 @conditioning.C4 @conditioning.C5 @conditioning.C6 @conditioning.C9\nsignature: $n$ iid pairs of iid units. Unit = one free path yielding $(a,z)$, $m-1$ fresh $R_a$ paths for the shuffled ratio $d$ including the free path, and $m$ separate $R_a$ paths for the ratio $b$. Condition only on $a$. Use @conditioning.C9 readings $v,l,h$ and $w=((d-b)^2+(d'-b')^2)/2$ per pair. Fix $\\delta=.05$, desired total width $\\tau=.10$ per triple. $4mn$ paths, each $9(t+1)+k+1$ single-site evaluations, $0\\le k\\le8$ prefix draws.\n\n### Clm C1 — precision for one finite visit\nuses: @D1 @D2 @conditioning.C6 @conditioning.C9\nFor a verified common score range of length $D$, the @conditioning.C9 interval $I$ covers $R$ with probability at least $.95$ per prespecified triple. Pass iff $V^->0$, limits consistent and $|I|\\le\\tau$. Otherwise precision is unresolved. No simultaneous or post-selection guarantee.\nproof: With final prediction-head LayerNorm dimension $p$, scale $\\gamma$, bias $\\beta$, decoder row difference $r$ and bias difference $e$, $z=r^\\top\\beta+e+(r\\odot\\gamma)^\\top u$. For positive normalisation epsilon, $\\|u\\|_2^2=p\\sigma^2/(\\sigma^2+\\epsilon)\\le p$. Cauchy–Schwarz gives $D=2\\sqrt p\\|r\\odot\\gamma\\|_2$. Both ratios are convex combinations. Apply @conditioning.C9 under independent sampling and exact model arithmetic. If the range cannot be justified, withhold certification.\n\n### Clm C2 — source of uncertainty\nuses: @D1 @D2 @conditioning.C6 @conditioning.C7 @conditioning.C8 @conditioning.C9\n$\\mathbb E w=H-L$, $\\mathbb E(h-l-w)=0$. At fixed $t,m$, increasing $n$ reduces moment uncertainty only. At fixed $t$, @conditioning.C7 bounds $\\mathbb E w$ by a constant times $1/m$. No monotone sample trend follows. Varying $t$ changes $Q_t$.\nproof: Apply @conditioning.C6 to the independent predictor seed and @conditioning.C9 to each pair. The two batches meet @conditioning.C7. Without a drift bound as in @conditioning.C8, even a narrow interval targets only @D1. Weight concentration and empirical width are diagnostics only.\n",
+   "precision.md": "# How precise is a fixed budget?\n\n## Can we resolve a tenth of the persistence scale?\n\nFix a single [[precision.formal#Def D1 — pilot population|contrast and reach]]. How much of BERT’s preference for “is” over “are” survives when we hide the two neighbours? This pilot asks how precisely we can answer that question. A [[precision.formal#Clm C1 — precision for one finite visit|95% interval at most 0.10 wide]] would resolve a tenth of the scale at that visit. This is a working precision target. One success says little about other contrasts, the stationary population or the linguistic split.\n\n## Which computation would help?\n\nTwo predictors see the same visible words. One also sees the original history hidden among alternatives. The [[precision.formal#Def D2 — independent readings|squared difference between their answers]] measures how much room remains between our population bounds. If it is large relative to score variance, try more histories per sentence. If it is small but the interval stays wide, inspect uncertainty across independent pairs and how conservative the score range is.\n\nThese are [[precision.formal#Clm C2 — source of uncertainty|different bottlenecks]]. A wide interval can leave a good estimator uncertified. More preliminary sweeps also change the population itself. A more precise answer at a later visit need not be closer to stationarity.\n",
+   "prompt.md": "# Measure persistence precision at a given budget\n\nImplement and run this pilot on your machine. The only inputs are **m, n, t**. Accept one triple or a list of triples fixed before sampling. If missing, ask for them. Require integers m ≥ 1 (paths per batch), n ≥ 1 (independent pairs), t ≥ 0 (preliminary sweeps). Do not choose extra runs. Return one report.md.\n\n- **precision.C1** — How wide is the 95% interval for persistence at this finite visit? Is its total width at most 0.10?\n- **precision.C2** — How much uncertainty appears to come from the paths within each batch, and how much from estimating population moments? What did it cost?\n\n## Fixed setup\n\nUse google-bert/bert-base-uncased with its matching masked-LM tokenizer, one recorded checkpoint revision throughout, evaluation mode, dropout off. Use [CLS], nine interior tokens numbered 1–9, [SEP], attention on, segment 0. Allow every vocabulary ID except tokenizer special IDs and tokens matching the whole pattern \\[unused[0-9]+\\]. Keep punctuation and word pieces. Verify “is” and “are” are distinct single allowed IDs.\n\nA redraw masks just the site being updated, evaluates its logits and samples from the softmax over allowed IDs. Restore the sampled token before continuing. Use full distributions, no truncation or temperature change. Use deterministic inference, float64 for log probabilities, sampling and statistics, and log-sum-exp for weights. Record model precision and numerical limitations. Stop on nonfinite scores, probability failures or a failed control.\n\nAt the end mask site 5 and read z = logit(is) − logit(are). The target is Var(E[z given a])/Var(z), where a is the six visible tokens at sites 1,2,3,7,8,9. The context law is defined by the free path below.\n\n## One independent unit\n\n1. Start every path with nine independent uniform allowed IDs. Perform t full sweeps, redrawing all nine sites in a fresh uniform permutation each time.\n2. Draw two more independent uniform permutations. The final schedule consists of the entire first permutation followed by the part of the second strictly before site 5. Mark the last occurrence in this combined schedule of each of the six visible sites. Earlier occurrences remain ordinary draws.\n3. Run one **free path** with all draws ordinary. At each mark save the log probability of the token actually drawn, evaluated just before the draw. Their sum is log W. Read a and z at the endpoint.\n4. To make a **proposal**, restart from step 1 with fresh independent randomness and fresh orders. At each mark force the corresponding token of a, accumulating its log probability under the current masked prediction. Use that token for all later updates. Read its endpoint score. Check the visible tokens equal a. Only a is shared with the free path.\n5. Shuffle the free path together with m−1 proposals. Let d be the weighted average of their scores with weights proportional to W. Separately generate m new proposals for the same a and let b be their weighted average. Never use the free path or any first-batch proposal in b. Use independent random streams across paths, units and triples, with a recorded master seed and stream scheme.\n\nGenerate n pairs of two independent units each, including independent visible tokens. Batching independent sequences is fine. Never reuse starting states or prefixes. Budget exactly 4mn paths per triple, at most 4mn(9(t+1)+9) single-sequence masked evaluations including readout. Report that ceiling before running. Count actual evaluations separately from batched forward calls. No adaptive stopping or discarding bad-looking pairs. If interrupted or over machine limits, report partial counts and reason without a pass decision.\n\n## Controls before model runs\n\nUse exact enumeration on tiny synthetic inputs, with numerical tolerance 1e-9. Exercise the same weight and analysis routines.\n\n- With z taking ±1 equally and visible a revealing z, all paths in a cell have the same score. Population persistence and both population bounds equal 1, disagreement is zero.\n- With z taking ±1 equally independently of a and constant weights, persistence is zero. At m=2 the population lower and upper bounds are −1/2 and 1/2, mean squared disagreement is 1. Enumerate independent signs for the two batches. Check d=z at m=1.\n- For a proposal with equally likely scores +1 and −1 and respective weights 1 and 1/3, the free conditional probabilities are 3/4 and 1/4. Enumerate one free and one proposal draw. Mean d must be 1/2. Unweighted averaging of two proposals has mean zero.\n- Test the actual schedule logic with a visible site visited twice. Only its last draw is forced or weighted. Check an empty second prefix too. Feed zero variance to the interval routine and require [0,1].\n\n## Analysis per complete triple\n\nFor each pair use primes for the second unit. Save these readings before averaging.\n\n    v = (z-z')²/2\n    l = v - ((z-b)² + (z'-b')²)/2\n    h = (d-d')²/2\n    w = ((d-b)² + (d'-b')²)/2\n\n**precision.C1.** Obtain a valid score range length D. For the standard BERT prediction head verify the final LayerNorm feeds the linear decoder directly. With hidden dimension p, scale γ, decoder row difference r (is minus are), shift β and decoder bias difference e, use centre r·β+e and D = 2√p ‖r ⊙ γ‖₂. The normalised vector before scale and shift has norm at most √p. Check every score against the range. State the exact-arithmetic assumption and any rounding risks. Never substitute the observed range. If the bound cannot be justified, withhold certification and still report diagnostics.\n\nFor means V,L,H of v,l,h respectively, use simultaneous two-sided radii within this triple\n\n    (D²/2, 3D²/2, D²/2) × sqrt(3/(4n × 0.05)).\n\nWrite minus and plus for mean minus or plus its radius. If Vminus ≤ 0, return [0,1]. Otherwise return [max(0,Lminus)/Vplus, min(1,Hplus/Vminus)]. On reversed limits flag the conflict and return [0,1]. Report endpoints and full width. Pass only with valid controls, justified range, positive Vminus, consistent limits and width ≤ 0.10. Otherwise report unresolved or invalid with reason. This guarantee is per fixed triple. Selecting a winner across trials requires fresh confirmation.\n\n**precision.C2.** Report means and pair-level standard errors (sample SD divided by √n, unavailable for n=1) for v,l,h,w and h−l−w. The last has expectation zero. Report mean(w)/V and raw L/V,H/V when V>0, without clipping. Also report 15 × (D²/(2V))² as the pair count that n would have to exceed merely for Vminus to be positive if the observed V stayed fixed. These diagnostics give no guarantee of future precision. Report median and 10th percentile of 1/Σ(normalised weight²) separately for each batch type. Large disagreement suggests trying larger m. Small disagreement with wide limits calls for inspecting pair variability and range conservatism before increasing n. Changing t changes the target. No stationarity claim follows.\n\n## Return report.md\n\nGive one row per triple with m,n,t, completion, interval, width, decision, mean(w)/V, evaluations and elapsed time. Under **precision.C1** and **precision.C2** give all requested values, controls with expected and actual readings, uncertainties, limitations and any omissions even on failure. Include actual procedure, deviations, model and tokenizer revision, allowed vocabulary size, seeds, hardware, software versions, peak memory, batched calls and run command. Identify retained code and pair-level data by path and checksum. Include enough numbers to recompute the interval from the report alone. Compare only supplied budgets and distinguish precision at a finite visit from proximity to stationarity.\n"
+  },
+  "staged": {
+   "prompt.md": "# Measure precision with staged resampling across 32 word pairs\n\nImplement and run this pilot on your machine. The only inputs are **m, n, t**. Accept one triple or a list of triples fixed before sampling. If missing, ask for them. Require integers m ≥ 1 (particles per batch), n ≥ 1 (independent pairs), t ≥ 0 (preliminary sweeps). Do not choose extra runs. Return one report.md.\n\n- **staged.C1** — How wide is the 95% interval for persistence at this finite visit? Is its total width at most 0.10?\n- **staged.C2** — How much uncertainty appears to come from the paths within each batch, and how much from estimating population moments? What did it cost?\n\n## Fixed setup\n\nUse google-bert/bert-base-uncased with its matching masked-LM tokenizer, one recorded checkpoint revision throughout, evaluation mode, dropout off. Use [CLS], nine interior tokens numbered 1–9, [SEP], attention on, segment 0. Allow every vocabulary ID except tokenizer special IDs and tokens matching the whole pattern \\[unused[0-9]+\\]. Keep punctuation and word pieces.\n\nUse these eight ordered pairs in order: (is, are), (was, were), (has, have), (does, do), (this, these), (that, those), (he, she), (him, her). Verify each word encodes as exactly one allowed ID without special tokens. Add 24 pseudorandom pairs before sampling. Take all remaining allowed IDs whose raw token fully matches [a-z]+ and encodes back to that single ID. Exclude all 16 fixed IDs. Sort by the SHA-256 digest of the ASCII string “staged-v1/” followed by the decimal ID without leading zeros (no quotes or newline), breaking ties by ID. Pair the first 48 consecutively, left first. Freeze this panel across triples. Stop on any validation failure. Save words and IDs.\n\nA redraw masks just the site being updated, evaluates its logits and samples from the softmax over allowed IDs. Restore the sampled token before continuing. Use full distributions, no truncation or temperature change. Use deterministic inference, float64 for log probabilities, sampling and statistics, and log-sum-exp for weights. Record model precision and numerical limitations. Stop on nonfinite scores, probability failures or a failed control.\n\nAt each endpoint mask site 5 once. From that single logits vector read z = logit(left) − logit(right) for every pair. Use identical histories, weights and parent choices across contrasts. Never resample separately by contrast. The target is Var(E[z given a])/Var(z), where a is the six visible tokens at sites 1,2,3,7,8,9. The context law is defined by the free path below.\n\n## One independent unit\n\nEach unit produces the 32-component vectors z, d, b. Use independent random streams for fresh draws, units and triples. Record a master seed and stream scheme.\n\n1. For each fresh start draw nine independent uniform allowed IDs. Perform t full sweeps with fresh uniform permutations. Then draw two independent uniform permutations. The final schedule is the first in full followed by the second strictly before site 5. Mark the last occurrence in that schedule of each visible site. Earlier occurrences are ordinary draws. Split the schedule at the six marks in chronological order. Block 6 includes all trailing draws. Mark order can differ between particles.\n2. Run one free path using ordinary draws everywhere. Save a, z and the complete trajectory, including both orders, block boundaries and log probability of the actual token at each mark just before drawing it.\n3. For an ordinary batch, start m independent particles and run through block 1. In every block force the marked site's value from a. Its probability under the current masked prediction is the block weight G. Update the sentence with that token. At each of stages 1 through 5, wait for every particle to reach its own mark. Normalise the current G values across particles. Each of m children independently samples a parent with replacement from these weights. Copy that parent's history, state and remaining schedule, reset the weight and use fresh independent randomness for the next block. Never copy a parent's future random draws. At stage 6 use only G from mark 6, finish the trailing draws, check every endpoint agrees with a and compute b as the normalised weighted mean of endpoint scores. No final resampling.\n4. For a separate conditional batch, independently choose one uniform slot among m at each stage. Insert the actual free path's block and weight there, with its parent fixed to the previous free slot from stage 2 onward. Reuse its saved endpoint logits. Generate every other slot exactly as in step 3, including the free slot among eligible parents. An ordinary child of the free slot generates its own continuation. Compute d by the same final weighted average. Never use the product of past weights. Only a is shared with the ordinary batch. Check d=z for m=1.\n\nGenerate n pairs of two independent units each. Batch independent evaluations when possible. Budget 4mn terminal particles, counting the saved free path once per unit. Count actual single-sequence masked evaluations and batched calls separately. A safe ceiling is 4mn(9t+6×12+1) evaluations. Each scheduled block contains one mark and at most 11 unmarked draws. Inherited schedules can change the total work relative to independent paths. Report this ceiling before running. No adaptive stopping or discarding bad-looking pairs. If interrupted or over machine limits, report partial counts and reason without a pass decision.\n\n## Controls before model runs\n\nUse exact enumeration on tiny synthetic inputs, with numerical tolerance 1e-9. Exercise the same weight and analysis routines. Use one stage for the first three controls.\n\n- With z taking ±1 equally and visible a revealing z, all paths in a cell have the same score. Population persistence and both population bounds equal 1, disagreement is zero.\n- With z taking ±1 equally independently of a and constant weights, persistence is zero. At m=2 the population lower and upper bounds are −1/2 and 1/2, mean squared disagreement is 1. Enumerate independent signs for the two batches. Check d=z at m=1.\n- For a proposal with equally likely scores +1 and −1 and respective weights 1 and 1/3, the free conditional probabilities are 3/4 and 1/4. Enumerate one free and one proposal draw. Mean d must be 1/2. Unweighted averaging of two proposals has mean zero.\n- Test the actual schedule logic with a visible site visited twice. Only its last draw is forced or weighted. Check an empty second prefix too. Feed zero variance to the interval routine and require [0,1].\n\n- Test two stages at m=2. Each block draws a fresh fair bit and assigns weight 0.9 for one or 0.1 for zero. The inserted free path has independent Bernoulli(0.9) bits. Score the first and last bits separately. Enumerate the resampling choices too. Both ordinary children resample independently. Only the conditional batch fixes one parent link. Both means of d must equal 0.9. Expected (d−b)² must equal 0.3094 for the first bit and 0.25 for the last. Verify a child inherits its parent's remaining order even when marks occur in different site orders.\n- Verify vector scoring equals scalar scoring on the same saved paths. Reversing a contrast flips its scores and leaves v,l,h,w unchanged.\n\n## Analysis per complete triple and contrast\n\nFor each independent pair of units use primes for the second unit. Save these readings before averaging.\n\n    v = (z-z')²/2\n    l = v - ((z-b)² + (z'-b')²)/2\n    h = (d-d')²/2\n    w = ((d-b)² + (d'-b')²)/2\n\n**staged.C1.** Obtain a valid score range length D. For the standard BERT prediction head verify the final LayerNorm feeds the linear decoder directly. With hidden dimension p, scale γ, decoder row difference r (left minus right), shift β and decoder bias difference e, use centre r·β+e and D = 2√p ‖r ⊙ γ‖₂. The normalised vector before scale and shift has norm at most √p. Check every score against the range. State the exact-arithmetic assumption and any rounding risks. Never substitute the observed range. If the bound cannot be justified, withhold certification and still report diagnostics.\n\nFor means V,L,H of v,l,h respectively, use simultaneous two-sided radii for this contrast within this triple\n\n    (D²/2, 3D²/2, D²/2) × sqrt(3/(4n × 0.05)).\n\nWrite minus and plus for mean minus or plus its radius. If Vminus ≤ 0, return [0,1]. Otherwise return [max(0,Lminus)/Vplus, min(1,Hplus/Vminus)]. On reversed limits flag the conflict and return [0,1]. Report endpoints and full width. Pass only with valid controls, justified range, positive Vminus, consistent limits and width ≤ 0.10. Otherwise report unresolved or invalid with reason. This guarantee is per fixed contrast and triple. Also report simultaneous 95% intervals across all 32 contrasts within the triple by repeating the calculation with 0.05/32 in place of 0.05. Keep the original per-contrast decision separate. No joint inference across triples. Selecting a winner across trials requires fresh confirmation.\n\n**staged.C2.** Report means and pair-level standard errors (sample SD divided by √n, unavailable for n=1) for v,l,h,w and h−l−w. The last has expectation zero. Report mean(w)/V and raw L/V,H/V when V>0, without clipping. Also report 15 × (D²/(2V))² as the pair count that n would have to exceed merely for Vminus to be positive if the observed V stayed fixed. These diagnostics give no guarantee of future precision. For each batch type and stage report median and 10th percentile across units of 1/Σ(normalised stage weight²) and number of distinct stage-1 ancestors. These shared diagnostics are computed once per triple. A high terminal weight count may hide duplicated ancestors. No independent-path convergence rate is assumed. Large disagreement suggests trying larger m. Small disagreement with wide limits calls for inspecting pair variability and range conservatism before increasing n. Changing t changes the target. No stationarity claim follows.\n\n## Return report.md\n\nGive one resource row per triple with m,n,t, completion, evaluations and elapsed time. Include the frozen word and ID list and a table per triple with all 32 contrasts, both intervals and widths, per-contrast decision, mean(w)/V and raw bounds. Keep is/are first for comparison to the original pilot. No baseline rerun. Under **staged.C1** and **staged.C2** give all requested values, controls with expected and actual readings, uncertainties, limitations and any omissions even on failure. Include actual procedure, deviations, model and tokenizer revision, allowed vocabulary size, seeds, hardware, software versions, peak memory, batched calls and run command. Identify retained code and pair-level data by path and checksum. Include enough numbers to recompute the interval from the report alone. Treat contrasts as correlated. Compare only supplied budgets and distinguish precision at a finite visit from proximity to stationarity.\n",
+   "staged.formal.md": "# Precision with staged resampling — formal\nTarget: @C1, @C2\n\n### Def D1 — frozen contrasts\nuses: @precision.D1 @modes.D1 @modes.C2\nsignature: Retain @precision.D1 except for $K$. Fix 32 ordered pairs before sampling. First eight are is/are, was/were, has/have, does/do, this/these, that/those, he/she, him/her. Each token must round-trip as one allowed ID.\nFor the remaining pairs sort allowed IDs excluding the first 16 by (SHA-256 of ASCII “staged-v1/” concatenated with unpadded decimal ID, ID), keeping only raw lowercase ASCII alphabetic tokens encoding back to themselves. Pair the first 48 consecutively. Freeze across triples.\nFor each $(i,j)$, $K=(i,j)$, uniform prior, $z_{ij}=\\log f_0(i)-\\log f_0(j)$, $R_{ij}=\\operatorname{Var}_{Q_t}(\\mathbb E[z_{ij}\\mid X_{F_2}])/\\operatorname{Var}_{Q_t}z_{ij}$ for positive denominator. One masked readout per endpoint.\n\n### Def D2 — two staged batches\nuses: @D1 @conditioning.D4 @precision.D2 @conditioning.C9\nsignature: $n$ iid pairs of iid units as in @precision.D2. Replace both independent-path batches by @conditioning.D4 with $k=6$, $m$ particles each, conditional $d=D_m$, independently seeded ordinary $b=B_m$. Share all trajectories across contrasts. Retain the readings $v,l,h,w$ of @precision.D2 separately for each contrast. Record per stage $j$ and batch the inverse sum of squared normalised stage weights and the count of distinct stage-one ancestors.\nBudget $4mn$ terminal slots including inserted paths. Each block contains one mark and at most $9+8-6=11$ other draws. With saved free-path evaluations the ceiling is $4mn(9t+72+1)$ masked sequence evaluations.\n\n### Clm C1 — precision across the panel\nuses: @D1 @D2 @precision.C1 @conditioning.C11 @conditioning.C9\nPer fixed triple and contrast use @precision.C1 with pair-specific decoder difference and $\\delta=.05$. Keep its pass criterion. For simultaneous intervals within one triple use $\\delta=.05/32$ per contrast.\nproof: @conditioning.C11 gives the required moments. Both scores remain convex combinations in the range from @precision.C1. Apply @conditioning.C9 across independent outer pairs for each positive-variance contrast with justified range. Sum failure probabilities across the fixed panel, at most $.05$ regardless of dependence. Withhold certification for invalid cases. No simultaneous claim across budgets.\n\n### Clm C2 — disagreement and ancestry\nuses: @D1 @D2 @conditioning.C6 @conditioning.C9 @conditioning.C11\nFor each contrast $\\mathbb E w=H-L$ and $\\mathbb E(h-l-w)=0$. Terminal weight count $m$ permits a single distinct initial ancestor.\nproof: Apply @conditioning.C6 and @conditioning.C9 with the moments of @conditioning.C11. For the ancestry example take equal weights everywhere. All second-stage children can select one parent with positive probability, including the forced link in the conditional batch. Subsequent generations preserve that single ancestor. Equal terminal weights give inverse squared mass $m$. No independent-path rate or causal comparison with the old pilot follows.\n",
+   "staged.md": "# Precision with staged resampling\n\n## Does the pilot result carry across words?\n\nKeep “is” versus “are” as the link to the original pilot. Score [[staged.formal#Def D1 — frozen contrasts|seven more grammatical pairs and 24 pseudorandom word pairs]] from the same receiver logits. How much does precision vary across these contrasts when every word sees exactly the same histories?\n\nRetain the original [[staged.formal#Clm C1 — precision across the panel|0.10 width criterion]] for each contrast. Use the simultaneous intervals for claims across the panel. Several precise answers would establish feasibility for those contrasts at this visit. A wide interval can still reflect a conservative range bound. Neither outcome establishes a linguistic split.\n\n## Did resampling help?\n\nAt each visible draw, [[staged.formal#Def D2 — two staged batches|give likely histories more continuations]]. Many apparently well-weighted endpoints can be copies of one early history. Check their ancestry alongside [[staged.formal#Clm C2 — disagreement and ancestry|predictor disagreement]].\n\nA smaller disagreement for “is” versus “are” at comparable cost and visit time would encourage a matched comparison. If early histories disappear and disagreement stays high, resampling may simply have moved the problem earlier. The extra contrasts describe variation within this run. They have no independent-path baseline here.\n"
+  }
+ },
+ "links": {
+  "central#formal|conditioning.C10": {
+   "dst": "811e013162fb",
+   "src": "9058a462dc60"
+  },
+  "central#formal|conditioning.C2": {
+   "dst": "8386d97571d2",
+   "src": "9058a462dc60"
+  },
+  "central#formal|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "9058a462dc60"
+  },
+  "central#formal|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "9058a462dc60"
+  },
+  "central#formal|conditioning.C8": {
+   "dst": "2c79aa3d25ef",
+   "src": "9058a462dc60"
+  },
+  "central#formal|conditioning.C9": {
+   "dst": "67956fb6071b",
+   "src": "9058a462dc60"
+  },
+  "central#formal|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "9058a462dc60"
+  },
+  "central#formal|meaning.D10": {
+   "dst": "a81b5839dd42",
+   "src": "9058a462dc60"
+  },
+  "central#formal|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "9058a462dc60"
+  },
+  "central#formal|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "9058a462dc60"
+  },
+  "central#formal|modes.A1": {
+   "dst": "71b99251ff3c",
+   "src": "9058a462dc60"
+  },
+  "central#formal|modes.C3": {
+   "dst": "77b8e19fb4fe",
+   "src": "9058a462dc60"
+  },
+  "central#formal|modes.C4": {
+   "dst": "056178cfc974",
+   "src": "9058a462dc60"
+  },
+  "central#formal|modes.C5": {
+   "dst": "a39af3f0689c",
+   "src": "9058a462dc60"
+  },
+  "central#formal|modes.C6": {
+   "dst": "348f390a7bcf",
+   "src": "9058a462dc60"
+  },
+  "central#formal|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "9058a462dc60"
+  },
+  "central#formal|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "9058a462dc60"
+  },
+  "central#formal|modes.D4": {
+   "dst": "094e02d74895",
+   "src": "9058a462dc60"
+  },
+  "central#formal|modes.D5": {
+   "dst": "cc7416a3e4ac",
+   "src": "9058a462dc60"
+  },
+  "conditioning#how-much-persistence-could-we-be-missing|conditioning.C10": {
+   "dst": "811e013162fb",
+   "src": "50768d5d8782"
+  },
+  "conditioning#how-much-persistence-could-we-be-missing|conditioning.C5": {
+   "dst": "0bcce5346596",
+   "src": "50768d5d8782"
+  },
+  "conditioning#how-much-persistence-could-we-be-missing|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "50768d5d8782"
+  },
+  "conditioning#how-much-persistence-could-we-be-missing|conditioning.C7": {
+   "dst": "2968f89d3c5c",
+   "src": "50768d5d8782"
+  },
+  "conditioning#how-much-persistence-could-we-be-missing|modes.C6": {
+   "dst": "348f390a7bcf",
+   "src": "50768d5d8782"
+  },
+  "conditioning#measuring-what-changes|conditioning.C12": {
+   "dst": "0bff6dca14ad",
+   "src": "d042b19e1c80"
+  },
+  "conditioning#measuring-what-changes|conditioning.C13": {
+   "dst": "6d4bdaa8c02e",
+   "src": "d042b19e1c80"
+  },
+  "conditioning#measuring-what-changes|conditioning.C14": {
+   "dst": "0a37a8b1cf72",
+   "src": "d042b19e1c80"
+  },
+  "conditioning#measuring-what-changes|conditioning.D5": {
+   "dst": "1d9f23f4d25d",
+   "src": "d042b19e1c80"
+  },
+  "conditioning#measuring-what-changes|conditioning.O2": {
+   "dst": "7ffe5eeb55ea",
+   "src": "d042b19e1c80"
+  },
+  "conditioning#seeing-a-word-at-the-end|conditioning.C3": {
+   "dst": "bd53f88d48cb",
+   "src": "912d563e0ba8"
+  },
+  "conditioning#seeing-a-word-at-the-end|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "912d563e0ba8"
+  },
+  "conditioning#seeing-a-word-at-the-end|conditioning.D2": {
+   "dst": "e209892ee695",
+   "src": "912d563e0ba8"
+  },
+  "conditioning#seeing-a-word-at-the-end|conditioning.O1": {
+   "dst": "3b37b03462eb",
+   "src": "912d563e0ba8"
+  },
+  "conditioning#seeing-a-word-at-the-end|modes.C5": {
+   "dst": "a39af3f0689c",
+   "src": "912d563e0ba8"
+  },
+  "conditioning#what-remains-uncertain|conditioning.C8": {
+   "dst": "2c79aa3d25ef",
+   "src": "ef370342a0a9"
+  },
+  "conditioning#what-remains-uncertain|conditioning.C9": {
+   "dst": "67956fb6071b",
+   "src": "ef370342a0a9"
+  },
+  "conditioning#what-remains-uncertain|modes.A1": {
+   "dst": "71b99251ff3c",
+   "src": "ef370342a0a9"
+  },
+  "conditioning#when-one-history-takes-almost-all-the-weight|conditioning.C11": {
+   "dst": "6a5920f42f76",
+   "src": "37de5c4e9b9d"
+  },
+  "conditioning#when-one-history-takes-almost-all-the-weight|conditioning.D4": {
+   "dst": "f0023f1c101b",
+   "src": "37de5c4e9b9d"
+  },
+  "conditioning#which-sentences-count|conditioning.C1": {
+   "dst": "7f686aeadf23",
+   "src": "c7f3b307fa7f"
+  },
+  "conditioning#which-sentences-count|conditioning.C2": {
+   "dst": "8386d97571d2",
+   "src": "c7f3b307fa7f"
+  },
+  "conditioning#which-sentences-count|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "c7f3b307fa7f"
+  },
+  "conditioning#which-sentences-count|modes.C11": {
+   "dst": "60cd24a1e04b",
+   "src": "c7f3b307fa7f"
+  },
+  "conditioning.C10|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "811e013162fb"
+  },
+  "conditioning.C10|lean:Formal.ordered_form_bound": {
+   "dst": "5820d1e50066",
+   "src": "811e013162fb"
+  },
+  "conditioning.C10|lean:Formal.variationalValue": {
+   "dst": "7806fdcb8bb7",
+   "src": "811e013162fb"
+  },
+  "conditioning.C10|modes.C3": {
+   "dst": "77b8e19fb4fe",
+   "src": "811e013162fb"
+  },
+  "conditioning.C10|modes.C4": {
+   "dst": "056178cfc974",
+   "src": "811e013162fb"
+  },
+  "conditioning.C10|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "811e013162fb"
+  },
+  "conditioning.C10|modes.D4": {
+   "dst": "094e02d74895",
+   "src": "811e013162fb"
+  },
+  "conditioning.C10|modes.S1": {
+   "dst": "f36b79bac8b3",
+   "src": "811e013162fb"
+  },
+  "conditioning.C11|conditioning.C3": {
+   "dst": "bd53f88d48cb",
+   "src": "6a5920f42f76"
+  },
+  "conditioning.C11|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "6a5920f42f76"
+  },
+  "conditioning.C11|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "6a5920f42f76"
+  },
+  "conditioning.C11|conditioning.C9": {
+   "dst": "67956fb6071b",
+   "src": "6a5920f42f76"
+  },
+  "conditioning.C11|conditioning.D3": {
+   "dst": "23996596bf79",
+   "src": "6a5920f42f76"
+  },
+  "conditioning.C11|conditioning.D4": {
+   "dst": "f0023f1c101b",
+   "src": "6a5920f42f76"
+  },
+  "conditioning.C12|conditioning.C3": {
+   "dst": "bd53f88d48cb",
+   "src": "0bff6dca14ad"
+  },
+  "conditioning.C12|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "0bff6dca14ad"
+  },
+  "conditioning.C12|conditioning.D5": {
+   "dst": "1d9f23f4d25d",
+   "src": "0bff6dca14ad"
+  },
+  "conditioning.C12|meaning.S1": {
+   "dst": "20ff5aea1975",
+   "src": "0bff6dca14ad"
+  },
+  "conditioning.C13|conditioning.C12": {
+   "dst": "0bff6dca14ad",
+   "src": "6d4bdaa8c02e"
+  },
+  "conditioning.C13|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "6d4bdaa8c02e"
+  },
+  "conditioning.C13|conditioning.D5": {
+   "dst": "1d9f23f4d25d",
+   "src": "6d4bdaa8c02e"
+  },
+  "conditioning.C13|modes.C1": {
+   "dst": "badc75784739",
+   "src": "6d4bdaa8c02e"
+  },
+  "conditioning.C13|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "6d4bdaa8c02e"
+  },
+  "conditioning.C14|conditioning.C12": {
+   "dst": "0bff6dca14ad",
+   "src": "0a37a8b1cf72"
+  },
+  "conditioning.C14|conditioning.C13": {
+   "dst": "6d4bdaa8c02e",
+   "src": "0a37a8b1cf72"
+  },
+  "conditioning.C14|conditioning.D5": {
+   "dst": "1d9f23f4d25d",
+   "src": "0a37a8b1cf72"
+  },
+  "conditioning.C14|modes.C11": {
+   "dst": "60cd24a1e04b",
+   "src": "0a37a8b1cf72"
+  },
+  "conditioning.C1|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "7f686aeadf23"
+  },
+  "conditioning.C1|lean:Formal.mixture_compatible": {
+   "dst": "a61e3611c1bd",
+   "src": "7f686aeadf23"
+  },
+  "conditioning.C1|lean:Formal.mixture_positive": {
+   "dst": "c40db4332a02",
+   "src": "7f686aeadf23"
+  },
+  "conditioning.C1|lean:Formal.mixture_stochastic": {
+   "dst": "ef01d04eb0d1",
+   "src": "7f686aeadf23"
+  },
+  "conditioning.C1|lean:Formal.orderMixture": {
+   "dst": "e7508ae6b537",
+   "src": "7f686aeadf23"
+  },
+  "conditioning.C1|lean:Formal.scanMass": {
+   "dst": "e44ba7979791",
+   "src": "7f686aeadf23"
+  },
+  "conditioning.C1|lean:Formal.scan_compatible": {
+   "dst": "4783fd042f9a",
+   "src": "7f686aeadf23"
+  },
+  "conditioning.C1|lean:Formal.scan_nonneg": {
+   "dst": "7a01999e4543",
+   "src": "7f686aeadf23"
+  },
+  "conditioning.C1|lean:Formal.scan_positive": {
+   "dst": "2500b1fef3b2",
+   "src": "7f686aeadf23"
+  },
+  "conditioning.C1|lean:Formal.scan_total": {
+   "dst": "537974378933",
+   "src": "7f686aeadf23"
+  },
+  "conditioning.C1|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "7f686aeadf23"
+  },
+  "conditioning.C1|meaning.D3": {
+   "dst": "514d0b5e71b0",
+   "src": "7f686aeadf23"
+  },
+  "conditioning.C1|meaning.S1": {
+   "dst": "20ff5aea1975",
+   "src": "7f686aeadf23"
+  },
+  "conditioning.C2|conditioning.C1": {
+   "dst": "7f686aeadf23",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|lean:Formal.common_minorant": {
+   "dst": "432fbdc2d926",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|lean:Formal.free_stationary": {
+   "dst": "4b62dde7f352",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|lean:Formal.invariant_visit": {
+   "dst": "876266a58157",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|lean:Formal.iterated_row_bound": {
+   "dst": "64fa7da1032e",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|lean:Formal.probRow": {
+   "dst": "968536692bdb",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|lean:Formal.projected_gap": {
+   "dst": "8d8e35f1f0a8",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|lean:Formal.propagate": {
+   "dst": "a3f07b42a3be",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|lean:Formal.propagate_prob": {
+   "dst": "343f7c0bd484",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|lean:Formal.rowGap": {
+   "dst": "29ac0121964a",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|lean:Formal.row_contraction": {
+   "dst": "65c4f4797b02",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|lean:Formal.stationary_context_bound": {
+   "dst": "7ae78f2c625c",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|meaning.D3": {
+   "dst": "514d0b5e71b0",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C2|meaning.S11": {
+   "dst": "864319e19d09",
+   "src": "8386d97571d2"
+  },
+  "conditioning.C3|conditioning.D2": {
+   "dst": "e209892ee695",
+   "src": "bd53f88d48cb"
+  },
+  "conditioning.C3|lean:Formal.lastState": {
+   "dst": "b89b20ae693c",
+   "src": "bd53f88d48cb"
+  },
+  "conditioning.C3|lean:Formal.last_draw_factor": {
+   "dst": "a926733e2f46",
+   "src": "bd53f88d48cb"
+  },
+  "conditioning.C3|lean:Formal.pathFree": {
+   "dst": "7e3d7f57e894",
+   "src": "bd53f88d48cb"
+  },
+  "conditioning.C3|lean:Formal.pathProposal": {
+   "dst": "1756a751eec8",
+   "src": "bd53f88d48cb"
+  },
+  "conditioning.C3|lean:Formal.pathWeight": {
+   "dst": "07f6d7787d6d",
+   "src": "bd53f88d48cb"
+  },
+  "conditioning.C3|lean:Formal.pathWeight_le_one": {
+   "dst": "61e632f32752",
+   "src": "bd53f88d48cb"
+  },
+  "conditioning.C3|lean:Formal.pathWeight_pos": {
+   "dst": "44ce16206319",
+   "src": "bd53f88d48cb"
+  },
+  "conditioning.C3|lean:Formal.untouched": {
+   "dst": "5f47ce424cb6",
+   "src": "bd53f88d48cb"
+  },
+  "conditioning.C3|meaning.S1": {
+   "dst": "20ff5aea1975",
+   "src": "bd53f88d48cb"
+  },
+  "conditioning.C4|conditioning.C1": {
+   "dst": "7f686aeadf23",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|conditioning.C3": {
+   "dst": "bd53f88d48cb",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|conditioning.D2": {
+   "dst": "e209892ee695",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|lean:Formal.conditional_tower": {
+   "dst": "ae9ef3438424",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|lean:Formal.corrected_cell": {
+   "dst": "c9d54766b7fb",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|lean:Formal.corrected_scan": {
+   "dst": "1a59b506ec34",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|lean:Formal.draws": {
+   "dst": "cd8acc084079",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|lean:Formal.draws_readout": {
+   "dst": "0ef0cfb579ac",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|lean:Formal.draws_sites": {
+   "dst": "fdb676ba8b37",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|lean:Formal.draws_sum": {
+   "dst": "a720d891035a",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|lean:Formal.mixture_visit": {
+   "dst": "c0359dbb506f",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|lean:Formal.path_cell_sum": {
+   "dst": "0a85fb9b82cb",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|lean:Formal.proposal_total": {
+   "dst": "2aae803ea269",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|lean:Formal.scan_append": {
+   "dst": "ba82872cac18",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|lean:Formal.weighted_readout": {
+   "dst": "01ac964e8689",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|modes.C13": {
+   "dst": "401f286bcda4",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|modes.C5": {
+   "dst": "a39af3f0689c",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "c815852812b6"
+  },
+  "conditioning.C4|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "c815852812b6"
+  },
+  "conditioning.C5|conditioning.C3": {
+   "dst": "bd53f88d48cb",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|conditioning.D3": {
+   "dst": "23996596bf79",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|lean:Formal.batchMass": {
+   "dst": "fae3a3abc094",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|lean:Formal.batchMean": {
+   "dst": "83fa6bc34ff1",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|lean:Formal.batch_expect": {
+   "dst": "fab9375ada3b",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|lean:Formal.batch_jensen": {
+   "dst": "c864ab0d0867",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|lean:Formal.batch_posterior": {
+   "dst": "b1081e32c0c8",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|lean:Formal.batch_second": {
+   "dst": "49d57867136e",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|lean:Formal.batch_total": {
+   "dst": "6c88ad91027d",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|lean:Formal.hidden_index": {
+   "dst": "0d630b87e43c",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|lean:Formal.iidMass": {
+   "dst": "fa6437af0a1b",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|lean:Formal.iid_marginal": {
+   "dst": "02249891e08d",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|lean:Formal.iid_sum": {
+   "dst": "a547ff084e99",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C5|lean:Formal.weighted_residual": {
+   "dst": "823fb6224e0a",
+   "src": "0bcce5346596"
+  },
+  "conditioning.C6|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "52a2e455c178"
+  },
+  "conditioning.C6|conditioning.C5": {
+   "dst": "0bcce5346596",
+   "src": "52a2e455c178"
+  },
+  "conditioning.C6|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "52a2e455c178"
+  },
+  "conditioning.C6|conditioning.D3": {
+   "dst": "23996596bf79",
+   "src": "52a2e455c178"
+  },
+  "conditioning.C6|lean:Formal.cell_energy": {
+   "dst": "244852153ce3",
+   "src": "52a2e455c178"
+  },
+  "conditioning.C6|lean:Formal.score_bracket": {
+   "dst": "b40136939e1e",
+   "src": "52a2e455c178"
+  },
+  "conditioning.C6|modes.C6": {
+   "dst": "348f390a7bcf",
+   "src": "52a2e455c178"
+  },
+  "conditioning.C6|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "52a2e455c178"
+  },
+  "conditioning.C6|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "52a2e455c178"
+  },
+  "conditioning.C6|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "52a2e455c178"
+  },
+  "conditioning.C7|conditioning.C3": {
+   "dst": "bd53f88d48cb",
+   "src": "2968f89d3c5c"
+  },
+  "conditioning.C7|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "2968f89d3c5c"
+  },
+  "conditioning.C7|conditioning.C5": {
+   "dst": "0bcce5346596",
+   "src": "2968f89d3c5c"
+  },
+  "conditioning.C7|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "2968f89d3c5c"
+  },
+  "conditioning.C7|conditioning.D3": {
+   "dst": "23996596bf79",
+   "src": "2968f89d3c5c"
+  },
+  "conditioning.C7|lean:Formal.averaged_width": {
+   "dst": "56fb311837ba",
+   "src": "2968f89d3c5c"
+  },
+  "conditioning.C7|lean:Formal.iid_cross_zero": {
+   "dst": "cfebeb79ce1a",
+   "src": "2968f89d3c5c"
+  },
+  "conditioning.C7|lean:Formal.iid_square": {
+   "dst": "f9778353d34d",
+   "src": "2968f89d3c5c"
+  },
+  "conditioning.C7|lean:Formal.tilted_domination": {
+   "dst": "ab4e37fbefcb",
+   "src": "2968f89d3c5c"
+  },
+  "conditioning.C7|lean:Formal.weighted_mse_bound": {
+   "dst": "5ae0f7a69287",
+   "src": "2968f89d3c5c"
+  },
+  "conditioning.C8|conditioning.C2": {
+   "dst": "8386d97571d2",
+   "src": "2c79aa3d25ef"
+  },
+  "conditioning.C8|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "2c79aa3d25ef"
+  },
+  "conditioning.C8|lean:Formal.persistence_tv": {
+   "dst": "2955099ce4c3",
+   "src": "2c79aa3d25ef"
+  },
+  "conditioning.C8|lean:Formal.residual_tv": {
+   "dst": "358e88ce101e",
+   "src": "2c79aa3d25ef"
+  },
+  "conditioning.C8|lean:Formal.squared_loss_tv": {
+   "dst": "002393d105fe",
+   "src": "2c79aa3d25ef"
+  },
+  "conditioning.C8|modes.C6": {
+   "dst": "348f390a7bcf",
+   "src": "2c79aa3d25ef"
+  },
+  "conditioning.C8|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "2c79aa3d25ef"
+  },
+  "conditioning.C9|conditioning.C5": {
+   "dst": "0bcce5346596",
+   "src": "67956fb6071b"
+  },
+  "conditioning.C9|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "67956fb6071b"
+  },
+  "conditioning.C9|lean:Formal.iid_tail": {
+   "dst": "17074b9c596c",
+   "src": "67956fb6071b"
+  },
+  "conditioning.C9|lean:Formal.midpoint_variance": {
+   "dst": "3010767f4700",
+   "src": "67956fb6071b"
+  },
+  "conditioning.C9|lean:Formal.pair_variance": {
+   "dst": "a3b2b3ccf5ea",
+   "src": "67956fb6071b"
+  },
+  "conditioning.C9|lean:Formal.ratio_interval": {
+   "dst": "00ee5c19fe49",
+   "src": "67956fb6071b"
+  },
+  "conditioning.C9|lean:Formal.reading_tail": {
+   "dst": "6bbab4abcd3b",
+   "src": "67956fb6071b"
+  },
+  "conditioning.C9|lean:Formal.three_tails": {
+   "dst": "10e20e36485a",
+   "src": "67956fb6071b"
+  },
+  "conditioning.C9|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "67956fb6071b"
+  },
+  "conditioning.D1|meaning.D1": {
+   "dst": "665edcb1c429",
+   "src": "884138dd9f13"
+  },
+  "conditioning.D1|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "884138dd9f13"
+  },
+  "conditioning.D1|meaning.D6": {
+   "dst": "a51384d5d4e0",
+   "src": "884138dd9f13"
+  },
+  "conditioning.D1|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "884138dd9f13"
+  },
+  "conditioning.D2|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "e209892ee695"
+  },
+  "conditioning.D2|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "e209892ee695"
+  },
+  "conditioning.D2|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "e209892ee695"
+  },
+  "conditioning.D3|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "23996596bf79"
+  },
+  "conditioning.D3|conditioning.D2": {
+   "dst": "e209892ee695",
+   "src": "23996596bf79"
+  },
+  "conditioning.D4|conditioning.C3": {
+   "dst": "bd53f88d48cb",
+   "src": "f0023f1c101b"
+  },
+  "conditioning.D4|conditioning.D2": {
+   "dst": "e209892ee695",
+   "src": "f0023f1c101b"
+  },
+  "conditioning.D4|conditioning.D3": {
+   "dst": "23996596bf79",
+   "src": "f0023f1c101b"
+  },
+  "conditioning.D5|conditioning.C3": {
+   "dst": "bd53f88d48cb",
+   "src": "1d9f23f4d25d"
+  },
+  "conditioning.D5|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "1d9f23f4d25d"
+  },
+  "conditioning.D5|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "1d9f23f4d25d"
+  },
+  "conditioning.D5|conditioning.D2": {
+   "dst": "e209892ee695",
+   "src": "1d9f23f4d25d"
+  },
+  "conditioning.D5|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "1d9f23f4d25d"
+  },
+  "conditioning.O1|conditioning.C2": {
+   "dst": "8386d97571d2",
+   "src": "3b37b03462eb"
+  },
+  "conditioning.O1|conditioning.C3": {
+   "dst": "bd53f88d48cb",
+   "src": "3b37b03462eb"
+  },
+  "conditioning.O1|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "3b37b03462eb"
+  },
+  "conditioning.O1|conditioning.C5": {
+   "dst": "0bcce5346596",
+   "src": "3b37b03462eb"
+  },
+  "conditioning.O1|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "3b37b03462eb"
+  },
+  "conditioning.O1|conditioning.C7": {
+   "dst": "2968f89d3c5c",
+   "src": "3b37b03462eb"
+  },
+  "conditioning.O1|conditioning.C8": {
+   "dst": "2c79aa3d25ef",
+   "src": "3b37b03462eb"
+  },
+  "conditioning.O1|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "3b37b03462eb"
+  },
+  "conditioning.O1|modes.C11": {
+   "dst": "60cd24a1e04b",
+   "src": "3b37b03462eb"
+  },
+  "conditioning.O2|conditioning.C12": {
+   "dst": "0bff6dca14ad",
+   "src": "7ffe5eeb55ea"
+  },
+  "conditioning.O2|conditioning.C13": {
+   "dst": "6d4bdaa8c02e",
+   "src": "7ffe5eeb55ea"
+  },
+  "conditioning.O2|conditioning.D5": {
+   "dst": "1d9f23f4d25d",
+   "src": "7ffe5eeb55ea"
+  },
+  "conditioning.O2|conditioning.O1": {
+   "dst": "3b37b03462eb",
+   "src": "7ffe5eeb55ea"
+  },
+  "edits#does-editing-beat-resampling|edits.C1": {
+   "dst": "c3be11992c90",
+   "src": "367e087735e7"
+  },
+  "edits#what-does-a-flat-curve-mean|edits.C2": {
+   "dst": "71e042c2c545",
+   "src": "d8d7785d3e30"
+  },
+  "edits#what-does-a-flat-curve-mean|edits.D1": {
+   "dst": "dce08a9a5d2f",
+   "src": "d8d7785d3e30"
+  },
+  "edits#what-does-a-flat-curve-mean|edits.D2": {
+   "dst": "3d455814e5c4",
+   "src": "d8d7785d3e30"
+  },
+  "edits.C1|conditioning.C11": {
+   "dst": "6a5920f42f76",
+   "src": "c3be11992c90"
+  },
+  "edits.C1|conditioning.C12": {
+   "dst": "0bff6dca14ad",
+   "src": "c3be11992c90"
+  },
+  "edits.C1|conditioning.C13": {
+   "dst": "6d4bdaa8c02e",
+   "src": "c3be11992c90"
+  },
+  "edits.C1|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "c3be11992c90"
+  },
+  "edits.C1|edits.D1": {
+   "dst": "dce08a9a5d2f",
+   "src": "c3be11992c90"
+  },
+  "edits.C1|edits.D2": {
+   "dst": "3d455814e5c4",
+   "src": "c3be11992c90"
+  },
+  "edits.C2|conditioning.C13": {
+   "dst": "6d4bdaa8c02e",
+   "src": "71e042c2c545"
+  },
+  "edits.C2|conditioning.C14": {
+   "dst": "0a37a8b1cf72",
+   "src": "71e042c2c545"
+  },
+  "edits.C2|conditioning.C9": {
+   "dst": "67956fb6071b",
+   "src": "71e042c2c545"
+  },
+  "edits.C2|edits.C1": {
+   "dst": "c3be11992c90",
+   "src": "71e042c2c545"
+  },
+  "edits.C2|edits.D1": {
+   "dst": "dce08a9a5d2f",
+   "src": "71e042c2c545"
+  },
+  "edits.C2|edits.D2": {
+   "dst": "3d455814e5c4",
+   "src": "71e042c2c545"
+  },
+  "edits.C2|precision.C1": {
+   "dst": "ad6b6ab54132",
+   "src": "71e042c2c545"
+  },
+  "edits.D1|conditioning.C12": {
+   "dst": "0bff6dca14ad",
+   "src": "dce08a9a5d2f"
+  },
+  "edits.D1|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "dce08a9a5d2f"
+  },
+  "edits.D1|conditioning.D5": {
+   "dst": "1d9f23f4d25d",
+   "src": "dce08a9a5d2f"
+  },
+  "edits.D1|staged.D1": {
+   "dst": "8470b99e2238",
+   "src": "dce08a9a5d2f"
+  },
+  "edits.D1|staged.D2": {
+   "dst": "d9cf7e15528e",
+   "src": "dce08a9a5d2f"
+  },
+  "edits.D2|conditioning.C13": {
+   "dst": "6d4bdaa8c02e",
+   "src": "3d455814e5c4"
+  },
+  "edits.D2|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "3d455814e5c4"
+  },
+  "edits.D2|conditioning.C9": {
+   "dst": "67956fb6071b",
+   "src": "3d455814e5c4"
+  },
+  "edits.D2|edits.D1": {
+   "dst": "dce08a9a5d2f",
+   "src": "3d455814e5c4"
+  },
+  "lean:Formal.AgreeOn.trans'|lean:Formal.AgreeOn": {
+   "dst": "5eaafcfba89f",
+   "src": "e1aee21a328f"
+  },
+  "lean:Formal.Compatible|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "1966f70fdd74"
+  },
+  "lean:Formal.Compatible|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "1966f70fdd74"
+  },
+  "lean:Formal.Compatible|lean:Formal.condSite": {
+   "dst": "b7d03a16e173",
+   "src": "1966f70fdd74"
+  },
+  "lean:Formal.Concentrated|lean:Formal.AgreeOn": {
+   "dst": "5eaafcfba89f",
+   "src": "848dc784cec9"
+  },
+  "lean:Formal.DobrushinBound|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "e40ad31ce3be"
+  },
+  "lean:Formal.DobrushinBound|lean:Formal.tv": {
+   "dst": "32047dc42dd4",
+   "src": "e40ad31ce3be"
+  },
+  "lean:Formal.FixedFunctions.extend|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "cfdd1e593f14"
+  },
+  "lean:Formal.KeepsAndSums|lean:Formal.AgreeOn": {
+   "dst": "5eaafcfba89f",
+   "src": "b41918cf4029"
+  },
+  "lean:Formal.Represents|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "cd7211225d88"
+  },
+  "lean:Formal.Rule.Nonneg|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "3bc8a1bd1662"
+  },
+  "lean:Formal.Rule.Valid|lean:Formal.KeepsAndSums": {
+   "dst": "b41918cf4029",
+   "src": "d9d5866b6430"
+  },
+  "lean:Formal.Rule.Valid|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "d9d5866b6430"
+  },
+  "lean:Formal.WeakCoupling|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "b0bbc1f9bee3"
+  },
+  "lean:Formal.WeakCoupling|lean:Formal.DobrushinBound": {
+   "dst": "e40ad31ce3be",
+   "src": "b0bbc1f9bee3"
+  },
+  "lean:Formal.batchMass|lean:Formal.iidMass": {
+   "dst": "fa6437af0a1b",
+   "src": "fae3a3abc094"
+  },
+  "lean:Formal.batch_expect|lean:Formal.batchMass": {
+   "dst": "fae3a3abc094",
+   "src": "fab9375ada3b"
+  },
+  "lean:Formal.batch_expect|lean:Formal.batchMean": {
+   "dst": "83fa6bc34ff1",
+   "src": "fab9375ada3b"
+  },
+  "lean:Formal.batch_jensen|lean:Formal.batchMean": {
+   "dst": "83fa6bc34ff1",
+   "src": "c864ab0d0867"
+  },
+  "lean:Formal.batch_posterior|lean:Formal.batchMass": {
+   "dst": "fae3a3abc094",
+   "src": "b1081e32c0c8"
+  },
+  "lean:Formal.batch_posterior|lean:Formal.batchMean": {
+   "dst": "83fa6bc34ff1",
+   "src": "b1081e32c0c8"
+  },
+  "lean:Formal.batch_second|lean:Formal.batchMass": {
+   "dst": "fae3a3abc094",
+   "src": "49d57867136e"
+  },
+  "lean:Formal.batch_second|lean:Formal.batchMean": {
+   "dst": "83fa6bc34ff1",
+   "src": "49d57867136e"
+  },
+  "lean:Formal.batch_second|lean:Formal.scoreEnergy": {
+   "dst": "5de21255fb85",
+   "src": "49d57867136e"
+  },
+  "lean:Formal.batch_total|lean:Formal.batchMass": {
+   "dst": "fae3a3abc094",
+   "src": "6c88ad91027d"
+  },
+  "lean:Formal.blockWithin_of_le|lean:Formal.BlockWithin": {
+   "dst": "d783158ca1a5",
+   "src": "0b7126093874"
+  },
+  "lean:Formal.cell_energy|lean:Formal.CellMean": {
+   "dst": "7ca806667dd4",
+   "src": "244852153ce3"
+  },
+  "lean:Formal.cell_energy|lean:Formal.scoreEnergy": {
+   "dst": "5de21255fb85",
+   "src": "244852153ce3"
+  },
+  "lean:Formal.cell_orthogonal|lean:Formal.CellMean": {
+   "dst": "7ca806667dd4",
+   "src": "bb3cc0dcf215"
+  },
+  "lean:Formal.chord_all|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "a164cd3a0dd3"
+  },
+  "lean:Formal.chord_all|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "a164cd3a0dd3"
+  },
+  "lean:Formal.chord_all|lean:Formal.Rule.Valid": {
+   "dst": "d9d5866b6430",
+   "src": "a164cd3a0dd3"
+  },
+  "lean:Formal.chord_all|lean:Formal.chord": {
+   "dst": "49cb1ccf72c4",
+   "src": "a164cd3a0dd3"
+  },
+  "lean:Formal.chord_congr|lean:Formal.AgreeOn": {
+   "dst": "5eaafcfba89f",
+   "src": "504c1a235b55"
+  },
+  "lean:Formal.chord_congr|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "504c1a235b55"
+  },
+  "lean:Formal.chord_congr|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "504c1a235b55"
+  },
+  "lean:Formal.chord_congr|lean:Formal.chord": {
+   "dst": "49cb1ccf72c4",
+   "src": "504c1a235b55"
+  },
+  "lean:Formal.chord_indep_receiver|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "2990d74842f4"
+  },
+  "lean:Formal.chord_indep_receiver|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "2990d74842f4"
+  },
+  "lean:Formal.chord_indep_receiver|lean:Formal.chord": {
+   "dst": "49cb1ccf72c4",
+   "src": "2990d74842f4"
+  },
+  "lean:Formal.chord_joint|lean:Formal.Compatible": {
+   "dst": "1966f70fdd74",
+   "src": "d97c231ede37"
+  },
+  "lean:Formal.chord_joint|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "d97c231ede37"
+  },
+  "lean:Formal.chord_joint|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "d97c231ede37"
+  },
+  "lean:Formal.chord_joint|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "d97c231ede37"
+  },
+  "lean:Formal.chord_joint|lean:Formal.chord": {
+   "dst": "49cb1ccf72c4",
+   "src": "d97c231ede37"
+  },
+  "lean:Formal.chord_joint|lean:Formal.condLaw": {
+   "dst": "d54e60b08506",
+   "src": "d97c231ede37"
+  },
+  "lean:Formal.chord_joint|lean:Formal.condMarg": {
+   "dst": "3c8a18029709",
+   "src": "d97c231ede37"
+  },
+  "lean:Formal.chord_joint|lean:Formal.law": {
+   "dst": "172801ab3e70",
+   "src": "d97c231ede37"
+  },
+  "lean:Formal.chord_pos|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "2b492513149f"
+  },
+  "lean:Formal.chord_pos|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "2b492513149f"
+  },
+  "lean:Formal.chord_pos|lean:Formal.Rule.Nonneg": {
+   "dst": "3bc8a1bd1662",
+   "src": "2b492513149f"
+  },
+  "lean:Formal.chord_pos|lean:Formal.Rule.Valid": {
+   "dst": "d9d5866b6430",
+   "src": "2b492513149f"
+  },
+  "lean:Formal.chord_pos|lean:Formal.chord": {
+   "dst": "49cb1ccf72c4",
+   "src": "2b492513149f"
+  },
+  "lean:Formal.chord|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "49cb1ccf72c4"
+  },
+  "lean:Formal.chord|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "49cb1ccf72c4"
+  },
+  "lean:Formal.chord|lean:Formal.readout": {
+   "dst": "3d059c70314e",
+   "src": "49cb1ccf72c4"
+  },
+  "lean:Formal.common_minorant|lean:Formal.probRow": {
+   "dst": "968536692bdb",
+   "src": "432fbdc2d926"
+  },
+  "lean:Formal.compatible_pair_identity|lean:Formal.Compatible": {
+   "dst": "1966f70fdd74",
+   "src": "dbeaaeb611a7"
+  },
+  "lean:Formal.compatible_pair_identity|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "dbeaaeb611a7"
+  },
+  "lean:Formal.compatible_pair_identity|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "dbeaaeb611a7"
+  },
+  "lean:Formal.compatible_pair_identity|lean:Formal.pair": {
+   "dst": "5ef2f9215741",
+   "src": "dbeaaeb611a7"
+  },
+  "lean:Formal.concentrated_step|lean:Formal.Concentrated": {
+   "dst": "848dc784cec9",
+   "src": "6864935a1e84"
+  },
+  "lean:Formal.concentrated_step|lean:Formal.KeepsAndSums": {
+   "dst": "b41918cf4029",
+   "src": "6864935a1e84"
+  },
+  "lean:Formal.condLaw|lean:Formal.AgreeOn": {
+   "dst": "5eaafcfba89f",
+   "src": "d54e60b08506"
+  },
+  "lean:Formal.condLaw|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "d54e60b08506"
+  },
+  "lean:Formal.condMarg|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "3c8a18029709"
+  },
+  "lean:Formal.condMarg|lean:Formal.condLaw": {
+   "dst": "d54e60b08506",
+   "src": "3c8a18029709"
+  },
+  "lean:Formal.condPairJ|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "22380d85c368"
+  },
+  "lean:Formal.condPairJ|lean:Formal.q2": {
+   "dst": "b0ef84d796c3",
+   "src": "22380d85c368"
+  },
+  "lean:Formal.condPair|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "8bfdf4ca46a5"
+  },
+  "lean:Formal.condPair|lean:Formal.q2": {
+   "dst": "b0ef84d796c3",
+   "src": "8bfdf4ca46a5"
+  },
+  "lean:Formal.condSite|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "b7d03a16e173"
+  },
+  "lean:Formal.conditional_tower|lean:Formal.CellMean": {
+   "dst": "7ca806667dd4",
+   "src": "ae9ef3438424"
+  },
+  "lean:Formal.coordinate_representation|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "5259fe60205c"
+  },
+  "lean:Formal.coordinate_representation|lean:Formal.Represents": {
+   "dst": "cd7211225d88",
+   "src": "5259fe60205c"
+  },
+  "lean:Formal.corpusPrior_joint|lean:Formal.Compatible": {
+   "dst": "1966f70fdd74",
+   "src": "d3c171d3fa3e"
+  },
+  "lean:Formal.corpusPrior_joint|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "d3c171d3fa3e"
+  },
+  "lean:Formal.corpusPrior_joint|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "d3c171d3fa3e"
+  },
+  "lean:Formal.corpusPrior_joint|lean:Formal.corpusPrior": {
+   "dst": "c81003601615",
+   "src": "d3c171d3fa3e"
+  },
+  "lean:Formal.corpusPrior_pos|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "623f119d4972"
+  },
+  "lean:Formal.corpusPrior_pos|lean:Formal.corpusPrior": {
+   "dst": "c81003601615",
+   "src": "623f119d4972"
+  },
+  "lean:Formal.corpusPrior_sum|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "edeaa27c4e31"
+  },
+  "lean:Formal.corpusPrior_sum|lean:Formal.corpusPrior": {
+   "dst": "c81003601615",
+   "src": "edeaa27c4e31"
+  },
+  "lean:Formal.corpusPrior|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "c81003601615"
+  },
+  "lean:Formal.corrected_cell|lean:Formal.CellMean": {
+   "dst": "7ca806667dd4",
+   "src": "c9d54766b7fb"
+  },
+  "lean:Formal.corrected_scan|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "1a59b506ec34"
+  },
+  "lean:Formal.corrected_scan|lean:Formal.draws": {
+   "dst": "cd8acc084079",
+   "src": "1a59b506ec34"
+  },
+  "lean:Formal.corrected_scan|lean:Formal.lastState": {
+   "dst": "b89b20ae693c",
+   "src": "1a59b506ec34"
+  },
+  "lean:Formal.corrected_scan|lean:Formal.pathProposal": {
+   "dst": "1756a751eec8",
+   "src": "1a59b506ec34"
+  },
+  "lean:Formal.corrected_scan|lean:Formal.pathWeight": {
+   "dst": "07f6d7787d6d",
+   "src": "1a59b506ec34"
+  },
+  "lean:Formal.corrected_scan|lean:Formal.scanMass": {
+   "dst": "e44ba7979791",
+   "src": "1a59b506ec34"
+  },
+  "lean:Formal.draws_readout|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "0ef0cfb579ac"
+  },
+  "lean:Formal.draws_readout|lean:Formal.draws": {
+   "dst": "cd8acc084079",
+   "src": "0ef0cfb579ac"
+  },
+  "lean:Formal.draws_readout|lean:Formal.lastState": {
+   "dst": "b89b20ae693c",
+   "src": "0ef0cfb579ac"
+  },
+  "lean:Formal.draws_readout|lean:Formal.pathFree": {
+   "dst": "7e3d7f57e894",
+   "src": "0ef0cfb579ac"
+  },
+  "lean:Formal.draws_readout|lean:Formal.scanMass": {
+   "dst": "e44ba7979791",
+   "src": "0ef0cfb579ac"
+  },
+  "lean:Formal.draws_sites|lean:Formal.draws": {
+   "dst": "cd8acc084079",
+   "src": "fdb676ba8b37"
+  },
+  "lean:Formal.draws_sum|lean:Formal.draws": {
+   "dst": "cd8acc084079",
+   "src": "a720d891035a"
+  },
+  "lean:Formal.far_one|lean:Formal.Geometry": {
+   "dst": "1b24e968b2fb",
+   "src": "69f9c7d6fc0f"
+  },
+  "lean:Formal.far_one|lean:Formal.far": {
+   "dst": "95f49626c00f",
+   "src": "69f9c7d6fc0f"
+  },
+  "lean:Formal.far|lean:Formal.Geometry": {
+   "dst": "1b24e968b2fb",
+   "src": "95f49626c00f"
+  },
+  "lean:Formal.finrank_liveSpan_le|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "303552ae9f05"
+  },
+  "lean:Formal.finrank_liveSpan_le|lean:Formal.live": {
+   "dst": "875d78df0b06",
+   "src": "303552ae9f05"
+  },
+  "lean:Formal.finrank_liveSpan_le|lean:Formal.liveSpan": {
+   "dst": "e0677d534354",
+   "src": "303552ae9f05"
+  },
+  "lean:Formal.form_mod_liveSpan|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "175c9cfbc385"
+  },
+  "lean:Formal.form_mod_liveSpan|lean:Formal.Represents": {
+   "dst": "cd7211225d88",
+   "src": "175c9cfbc385"
+  },
+  "lean:Formal.form_mod_liveSpan|lean:Formal.live": {
+   "dst": "875d78df0b06",
+   "src": "175c9cfbc385"
+  },
+  "lean:Formal.form_mod_liveSpan|lean:Formal.liveSpan": {
+   "dst": "e0677d534354",
+   "src": "175c9cfbc385"
+  },
+  "lean:Formal.form_swap|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "82a5a2b7640b"
+  },
+  "lean:Formal.form_swap|lean:Formal.Geometry": {
+   "dst": "1b24e968b2fb",
+   "src": "82a5a2b7640b"
+  },
+  "lean:Formal.form_swap|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "82a5a2b7640b"
+  },
+  "lean:Formal.form_swap|lean:Formal.form": {
+   "dst": "d8c990e924a2",
+   "src": "82a5a2b7640b"
+  },
+  "lean:Formal.form|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "d8c990e924a2"
+  },
+  "lean:Formal.form|lean:Formal.Geometry": {
+   "dst": "1b24e968b2fb",
+   "src": "d8c990e924a2"
+  },
+  "lean:Formal.form|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "d8c990e924a2"
+  },
+  "lean:Formal.form|lean:Formal.meaning": {
+   "dst": "826144f05374",
+   "src": "d8c990e924a2"
+  },
+  "lean:Formal.form|lean:Formal.total": {
+   "dst": "1908a5aaa006",
+   "src": "d8c990e924a2"
+  },
+  "lean:Formal.free_stationary|lean:Formal.probRow": {
+   "dst": "968536692bdb",
+   "src": "4b62dde7f352"
+  },
+  "lean:Formal.free_stationary|lean:Formal.propagate": {
+   "dst": "a3f07b42a3be",
+   "src": "4b62dde7f352"
+  },
+  "lean:Formal.grid_liveSpan|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "2a92e4a1e9b2"
+  },
+  "lean:Formal.grid_liveSpan|lean:Formal.Represents": {
+   "dst": "cd7211225d88",
+   "src": "2a92e4a1e9b2"
+  },
+  "lean:Formal.grid_liveSpan|lean:Formal.live": {
+   "dst": "875d78df0b06",
+   "src": "2a92e4a1e9b2"
+  },
+  "lean:Formal.grid_liveSpan|lean:Formal.liveSpan": {
+   "dst": "e0677d534354",
+   "src": "2a92e4a1e9b2"
+  },
+  "lean:Formal.hidden_index|lean:Formal.iidMass": {
+   "dst": "fa6437af0a1b",
+   "src": "0d630b87e43c"
+  },
+  "lean:Formal.iid_cross_zero|lean:Formal.iidMass": {
+   "dst": "fa6437af0a1b",
+   "src": "cfebeb79ce1a"
+  },
+  "lean:Formal.iid_marginal|lean:Formal.iidMass": {
+   "dst": "fa6437af0a1b",
+   "src": "02249891e08d"
+  },
+  "lean:Formal.iid_square|lean:Formal.iidMass": {
+   "dst": "fa6437af0a1b",
+   "src": "f9778353d34d"
+  },
+  "lean:Formal.iid_sum|lean:Formal.iidMass": {
+   "dst": "fa6437af0a1b",
+   "src": "a547ff084e99"
+  },
+  "lean:Formal.iid_tail|lean:Formal.iidMass": {
+   "dst": "fa6437af0a1b",
+   "src": "17074b9c596c"
+  },
+  "lean:Formal.invariant_visit|lean:Formal.probRow": {
+   "dst": "968536692bdb",
+   "src": "876266a58157"
+  },
+  "lean:Formal.invariant_visit|lean:Formal.propagate": {
+   "dst": "a3f07b42a3be",
+   "src": "876266a58157"
+  },
+  "lean:Formal.iterated_row_bound|lean:Formal.probRow": {
+   "dst": "968536692bdb",
+   "src": "64fa7da1032e"
+  },
+  "lean:Formal.iterated_row_bound|lean:Formal.propagate": {
+   "dst": "a3f07b42a3be",
+   "src": "64fa7da1032e"
+  },
+  "lean:Formal.iterated_row_bound|lean:Formal.rowGap": {
+   "dst": "29ac0121964a",
+   "src": "64fa7da1032e"
+  },
+  "lean:Formal.last_draw_factor|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "a926733e2f46"
+  },
+  "lean:Formal.last_draw_factor|lean:Formal.lastState": {
+   "dst": "b89b20ae693c",
+   "src": "a926733e2f46"
+  },
+  "lean:Formal.last_draw_factor|lean:Formal.pathFree": {
+   "dst": "7e3d7f57e894",
+   "src": "a926733e2f46"
+  },
+  "lean:Formal.last_draw_factor|lean:Formal.pathProposal": {
+   "dst": "1756a751eec8",
+   "src": "a926733e2f46"
+  },
+  "lean:Formal.last_draw_factor|lean:Formal.pathWeight": {
+   "dst": "07f6d7787d6d",
+   "src": "a926733e2f46"
+  },
+  "lean:Formal.law_concentrated|lean:Formal.Concentrated": {
+   "dst": "848dc784cec9",
+   "src": "91001d6f2cde"
+  },
+  "lean:Formal.law_concentrated|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "91001d6f2cde"
+  },
+  "lean:Formal.law_concentrated|lean:Formal.Rule.Valid": {
+   "dst": "d9d5866b6430",
+   "src": "91001d6f2cde"
+  },
+  "lean:Formal.law_concentrated|lean:Formal.concentrated_step": {
+   "dst": "6864935a1e84",
+   "src": "91001d6f2cde"
+  },
+  "lean:Formal.law_concentrated|lean:Formal.law": {
+   "dst": "172801ab3e70",
+   "src": "91001d6f2cde"
+  },
+  "lean:Formal.law_concentrated|lean:Formal.start_concentrated": {
+   "dst": "b8065a4a7ed2",
+   "src": "91001d6f2cde"
+  },
+  "lean:Formal.law_congr|lean:Formal.AgreeOn": {
+   "dst": "5eaafcfba89f",
+   "src": "1c99455869f0"
+  },
+  "lean:Formal.law_congr|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "1c99455869f0"
+  },
+  "lean:Formal.law_congr|lean:Formal.law": {
+   "dst": "172801ab3e70",
+   "src": "1c99455869f0"
+  },
+  "lean:Formal.law_congr|lean:Formal.start_congr": {
+   "dst": "ba7b33a446a4",
+   "src": "1c99455869f0"
+  },
+  "lean:Formal.law_nonneg|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "481745dd1930"
+  },
+  "lean:Formal.law_nonneg|lean:Formal.Rule.Nonneg": {
+   "dst": "3bc8a1bd1662",
+   "src": "481745dd1930"
+  },
+  "lean:Formal.law_nonneg|lean:Formal.law": {
+   "dst": "172801ab3e70",
+   "src": "481745dd1930"
+  },
+  "lean:Formal.law_nonneg|lean:Formal.start": {
+   "dst": "c653f25f1ee2",
+   "src": "481745dd1930"
+  },
+  "lean:Formal.law|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "172801ab3e70"
+  },
+  "lean:Formal.law|lean:Formal.start": {
+   "dst": "c653f25f1ee2",
+   "src": "172801ab3e70"
+  },
+  "lean:Formal.le_of_blockWithin|lean:Formal.BlockWithin": {
+   "dst": "d783158ca1a5",
+   "src": "3b17e1561dfa"
+  },
+  "lean:Formal.liveFamily|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "0d3dec030873"
+  },
+  "lean:Formal.liveFamily|lean:Formal.live": {
+   "dst": "875d78df0b06",
+   "src": "0d3dec030873"
+  },
+  "lean:Formal.liveSpan_mono|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "15d24ec4a656"
+  },
+  "lean:Formal.liveSpan_mono|lean:Formal.liveSpan": {
+   "dst": "e0677d534354",
+   "src": "15d24ec4a656"
+  },
+  "lean:Formal.liveSpan|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "e0677d534354"
+  },
+  "lean:Formal.liveSpan|lean:Formal.liveFamily": {
+   "dst": "0d3dec030873",
+   "src": "e0677d534354"
+  },
+  "lean:Formal.live_antitone|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "4ffce6895dd9"
+  },
+  "lean:Formal.live_antitone|lean:Formal.live": {
+   "dst": "875d78df0b06",
+   "src": "4ffce6895dd9"
+  },
+  "lean:Formal.live|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "875d78df0b06"
+  },
+  "lean:Formal.logUpdate|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "823dda2af525"
+  },
+  "lean:Formal.logUpdate|lean:Formal.Geometry": {
+   "dst": "1b24e968b2fb",
+   "src": "823dda2af525"
+  },
+  "lean:Formal.logUpdate|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "823dda2af525"
+  },
+  "lean:Formal.logUpdate|lean:Formal.chord": {
+   "dst": "49cb1ccf72c4",
+   "src": "823dda2af525"
+  },
+  "lean:Formal.markov_represents|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "4a828830754b"
+  },
+  "lean:Formal.markov_represents|lean:Formal.Represents": {
+   "dst": "cd7211225d88",
+   "src": "4a828830754b"
+  },
+  "lean:Formal.meaning_empty|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "c141db950a33"
+  },
+  "lean:Formal.meaning_empty|lean:Formal.Geometry": {
+   "dst": "1b24e968b2fb",
+   "src": "c141db950a33"
+  },
+  "lean:Formal.meaning_empty|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "c141db950a33"
+  },
+  "lean:Formal.meaning_empty|lean:Formal.chord": {
+   "dst": "49cb1ccf72c4",
+   "src": "c141db950a33"
+  },
+  "lean:Formal.meaning_empty|lean:Formal.far": {
+   "dst": "95f49626c00f",
+   "src": "c141db950a33"
+  },
+  "lean:Formal.meaning_empty|lean:Formal.meaning": {
+   "dst": "826144f05374",
+   "src": "c141db950a33"
+  },
+  "lean:Formal.meaning_one|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "7ad1bcfa4f17"
+  },
+  "lean:Formal.meaning_one|lean:Formal.Geometry": {
+   "dst": "1b24e968b2fb",
+   "src": "7ad1bcfa4f17"
+  },
+  "lean:Formal.meaning_one|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "7ad1bcfa4f17"
+  },
+  "lean:Formal.meaning_one|lean:Formal.meaning": {
+   "dst": "826144f05374",
+   "src": "7ad1bcfa4f17"
+  },
+  "lean:Formal.meaning_one|lean:Formal.total": {
+   "dst": "1908a5aaa006",
+   "src": "7ad1bcfa4f17"
+  },
+  "lean:Formal.meaning_sub_swap|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "855ce59c5c2a"
+  },
+  "lean:Formal.meaning_sub_swap|lean:Formal.Geometry": {
+   "dst": "1b24e968b2fb",
+   "src": "855ce59c5c2a"
+  },
+  "lean:Formal.meaning_sub_swap|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "855ce59c5c2a"
+  },
+  "lean:Formal.meaning_sub_swap|lean:Formal.meaning": {
+   "dst": "826144f05374",
+   "src": "855ce59c5c2a"
+  },
+  "lean:Formal.meaning_swap|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "566855ca6b15"
+  },
+  "lean:Formal.meaning_swap|lean:Formal.Geometry": {
+   "dst": "1b24e968b2fb",
+   "src": "566855ca6b15"
+  },
+  "lean:Formal.meaning_swap|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "566855ca6b15"
+  },
+  "lean:Formal.meaning_swap|lean:Formal.meaning": {
+   "dst": "826144f05374",
+   "src": "566855ca6b15"
+  },
+  "lean:Formal.meaning|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "826144f05374"
+  },
+  "lean:Formal.meaning|lean:Formal.Geometry": {
+   "dst": "1b24e968b2fb",
+   "src": "826144f05374"
+  },
+  "lean:Formal.meaning|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "826144f05374"
+  },
+  "lean:Formal.meaning|lean:Formal.far": {
+   "dst": "95f49626c00f",
+   "src": "826144f05374"
+  },
+  "lean:Formal.meaning|lean:Formal.logUpdate": {
+   "dst": "823dda2af525",
+   "src": "826144f05374"
+  },
+  "lean:Formal.mixture_compatible|lean:Formal.Compatible": {
+   "dst": "1966f70fdd74",
+   "src": "a61e3611c1bd"
+  },
+  "lean:Formal.mixture_compatible|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "a61e3611c1bd"
+  },
+  "lean:Formal.mixture_compatible|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "a61e3611c1bd"
+  },
+  "lean:Formal.mixture_compatible|lean:Formal.orderMixture": {
+   "dst": "e7508ae6b537",
+   "src": "a61e3611c1bd"
+  },
+  "lean:Formal.mixture_positive|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "c40db4332a02"
+  },
+  "lean:Formal.mixture_positive|lean:Formal.orderMixture": {
+   "dst": "e7508ae6b537",
+   "src": "c40db4332a02"
+  },
+  "lean:Formal.mixture_stochastic|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "ef01d04eb0d1"
+  },
+  "lean:Formal.mixture_stochastic|lean:Formal.orderMixture": {
+   "dst": "e7508ae6b537",
+   "src": "ef01d04eb0d1"
+  },
+  "lean:Formal.mixture_visit|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "c0359dbb506f"
+  },
+  "lean:Formal.mixture_visit|lean:Formal.orderMixture": {
+   "dst": "e7508ae6b537",
+   "src": "c0359dbb506f"
+  },
+  "lean:Formal.mixture_visit|lean:Formal.scanMass": {
+   "dst": "e44ba7979791",
+   "src": "c0359dbb506f"
+  },
+  "lean:Formal.near_liveSpan|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "43aa3cbddeb5"
+  },
+  "lean:Formal.near_liveSpan|lean:Formal.Represents": {
+   "dst": "cd7211225d88",
+   "src": "43aa3cbddeb5"
+  },
+  "lean:Formal.near_liveSpan|lean:Formal.live": {
+   "dst": "875d78df0b06",
+   "src": "43aa3cbddeb5"
+  },
+  "lean:Formal.near_liveSpan|lean:Formal.liveSpan": {
+   "dst": "e0677d534354",
+   "src": "43aa3cbddeb5"
+  },
+  "lean:Formal.nested_loss|lean:Formal.CellMean": {
+   "dst": "7ca806667dd4",
+   "src": "a196031877f3"
+  },
+  "lean:Formal.nested_loss|lean:Formal.scoreEnergy": {
+   "dst": "5de21255fb85",
+   "src": "a196031877f3"
+  },
+  "lean:Formal.not_compatible_of_violation|lean:Formal.Compatible": {
+   "dst": "1966f70fdd74",
+   "src": "3495df1bf1f8"
+  },
+  "lean:Formal.not_compatible_of_violation|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "3495df1bf1f8"
+  },
+  "lean:Formal.not_compatible_of_violation|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "3495df1bf1f8"
+  },
+  "lean:Formal.not_compatible_of_violation|lean:Formal.pair": {
+   "dst": "5ef2f9215741",
+   "src": "3495df1bf1f8"
+  },
+  "lean:Formal.not_weakCoupling|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "e5bb19805c48"
+  },
+  "lean:Formal.not_weakCoupling|lean:Formal.WeakCoupling": {
+   "dst": "b0bbc1f9bee3",
+   "src": "e5bb19805c48"
+  },
+  "lean:Formal.not_weakCoupling|lean:Formal.tv": {
+   "dst": "32047dc42dd4",
+   "src": "e5bb19805c48"
+  },
+  "lean:Formal.orderMixture|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "e7508ae6b537"
+  },
+  "lean:Formal.orderMixture|lean:Formal.scanMass": {
+   "dst": "e44ba7979791",
+   "src": "e7508ae6b537"
+  },
+  "lean:Formal.ordered_form_bound|lean:Formal.variationalValue": {
+   "dst": "7806fdcb8bb7",
+   "src": "5820d1e50066"
+  },
+  "lean:Formal.pair_self|lean:Formal.pair": {
+   "dst": "5ef2f9215741",
+   "src": "0676e37a5cdc"
+  },
+  "lean:Formal.pathFree|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "7e3d7f57e894"
+  },
+  "lean:Formal.pathProposal|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "1756a751eec8"
+  },
+  "lean:Formal.pathWeight_le_one|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "61e632f32752"
+  },
+  "lean:Formal.pathWeight_le_one|lean:Formal.pathWeight": {
+   "dst": "07f6d7787d6d",
+   "src": "61e632f32752"
+  },
+  "lean:Formal.pathWeight_pos|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "44ce16206319"
+  },
+  "lean:Formal.pathWeight_pos|lean:Formal.pathWeight": {
+   "dst": "07f6d7787d6d",
+   "src": "44ce16206319"
+  },
+  "lean:Formal.pathWeight|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "07f6d7787d6d"
+  },
+  "lean:Formal.path_cell_sum|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "0a85fb9b82cb"
+  },
+  "lean:Formal.path_cell_sum|lean:Formal.lastState": {
+   "dst": "b89b20ae693c",
+   "src": "0a85fb9b82cb"
+  },
+  "lean:Formal.path_cell_sum|lean:Formal.pathFree": {
+   "dst": "7e3d7f57e894",
+   "src": "0a85fb9b82cb"
+  },
+  "lean:Formal.path_cell_sum|lean:Formal.pathProposal": {
+   "dst": "1756a751eec8",
+   "src": "0a85fb9b82cb"
+  },
+  "lean:Formal.path_cell_sum|lean:Formal.pathWeight": {
+   "dst": "07f6d7787d6d",
+   "src": "0a85fb9b82cb"
+  },
+  "lean:Formal.persistence_antitone|lean:Formal.CellMean": {
+   "dst": "7ca806667dd4",
+   "src": "971b77b113d2"
+  },
+  "lean:Formal.persistence_antitone|lean:Formal.scoreEnergy": {
+   "dst": "5de21255fb85",
+   "src": "971b77b113d2"
+  },
+  "lean:Formal.prediction_excess|lean:Formal.CellMean": {
+   "dst": "7ca806667dd4",
+   "src": "ccd95bc27b87"
+  },
+  "lean:Formal.prediction_excess|lean:Formal.scoreEnergy": {
+   "dst": "5de21255fb85",
+   "src": "ccd95bc27b87"
+  },
+  "lean:Formal.prior_indep|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "dcacfdabab23"
+  },
+  "lean:Formal.prior_indep|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "dcacfdabab23"
+  },
+  "lean:Formal.prior_indep|lean:Formal.chord": {
+   "dst": "49cb1ccf72c4",
+   "src": "dcacfdabab23"
+  },
+  "lean:Formal.projected_gap|lean:Formal.rowGap": {
+   "dst": "29ac0121964a",
+   "src": "8d8e35f1f0a8"
+  },
+  "lean:Formal.propagate_prob|lean:Formal.probRow": {
+   "dst": "968536692bdb",
+   "src": "343f7c0bd484"
+  },
+  "lean:Formal.propagate_prob|lean:Formal.propagate": {
+   "dst": "a3f07b42a3be",
+   "src": "343f7c0bd484"
+  },
+  "lean:Formal.proposal_total|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "2aae803ea269"
+  },
+  "lean:Formal.proposal_total|lean:Formal.draws": {
+   "dst": "cd8acc084079",
+   "src": "2aae803ea269"
+  },
+  "lean:Formal.proposal_total|lean:Formal.pathProposal": {
+   "dst": "1756a751eec8",
+   "src": "2aae803ea269"
+  },
+  "lean:Formal.q2|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "b0ef84d796c3"
+  },
+  "lean:Formal.q2|lean:Formal.pair": {
+   "dst": "5ef2f9215741",
+   "src": "b0ef84d796c3"
+  },
+  "lean:Formal.reading_tail|lean:Formal.iidMass": {
+   "dst": "fa6437af0a1b",
+   "src": "6bbab4abcd3b"
+  },
+  "lean:Formal.readout_all|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "3a5f9fd8acea"
+  },
+  "lean:Formal.readout_all|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "3a5f9fd8acea"
+  },
+  "lean:Formal.readout_all|lean:Formal.Rule.Valid": {
+   "dst": "d9d5866b6430",
+   "src": "3a5f9fd8acea"
+  },
+  "lean:Formal.readout_all|lean:Formal.readout": {
+   "dst": "3d059c70314e",
+   "src": "3a5f9fd8acea"
+  },
+  "lean:Formal.readout_congr|lean:Formal.AgreeOn": {
+   "dst": "5eaafcfba89f",
+   "src": "5821fdd07a26"
+  },
+  "lean:Formal.readout_congr|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "5821fdd07a26"
+  },
+  "lean:Formal.readout_congr|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "5821fdd07a26"
+  },
+  "lean:Formal.readout_congr|lean:Formal.readout": {
+   "dst": "3d059c70314e",
+   "src": "5821fdd07a26"
+  },
+  "lean:Formal.readout_pos|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "c87bcf1e9b88"
+  },
+  "lean:Formal.readout_pos|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "c87bcf1e9b88"
+  },
+  "lean:Formal.readout_pos|lean:Formal.Rule.Nonneg": {
+   "dst": "3bc8a1bd1662",
+   "src": "c87bcf1e9b88"
+  },
+  "lean:Formal.readout_pos|lean:Formal.Rule.Valid": {
+   "dst": "d9d5866b6430",
+   "src": "c87bcf1e9b88"
+  },
+  "lean:Formal.readout_pos|lean:Formal.readout": {
+   "dst": "3d059c70314e",
+   "src": "c87bcf1e9b88"
+  },
+  "lean:Formal.readout|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "3d059c70314e"
+  },
+  "lean:Formal.readout|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "3d059c70314e"
+  },
+  "lean:Formal.readout|lean:Formal.law": {
+   "dst": "172801ab3e70",
+   "src": "3d059c70314e"
+  },
+  "lean:Formal.receive_eq_send|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "3a58acb406e4"
+  },
+  "lean:Formal.receive_eq_send|lean:Formal.condPair": {
+   "dst": "8bfdf4ca46a5",
+   "src": "3a58acb406e4"
+  },
+  "lean:Formal.receive_eq_send|lean:Formal.condPairJ": {
+   "dst": "22380d85c368",
+   "src": "3a58acb406e4"
+  },
+  "lean:Formal.receive_eq_send|lean:Formal.condSite": {
+   "dst": "b7d03a16e173",
+   "src": "3a58acb406e4"
+  },
+  "lean:Formal.represents_extend|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "8c4b97248e34"
+  },
+  "lean:Formal.represents_extend|lean:Formal.FixedFunctions.extend": {
+   "dst": "cfdd1e593f14",
+   "src": "8c4b97248e34"
+  },
+  "lean:Formal.represents_extend|lean:Formal.Represents": {
+   "dst": "cd7211225d88",
+   "src": "8c4b97248e34"
+  },
+  "lean:Formal.residual_tv|lean:Formal.CellMean": {
+   "dst": "7ca806667dd4",
+   "src": "358e88ce101e"
+  },
+  "lean:Formal.residual_tv|lean:Formal.scoreEnergy": {
+   "dst": "5de21255fb85",
+   "src": "358e88ce101e"
+  },
+  "lean:Formal.row_contraction|lean:Formal.probRow": {
+   "dst": "968536692bdb",
+   "src": "65c4f4797b02"
+  },
+  "lean:Formal.row_contraction|lean:Formal.propagate": {
+   "dst": "a3f07b42a3be",
+   "src": "65c4f4797b02"
+  },
+  "lean:Formal.row_contraction|lean:Formal.rowGap": {
+   "dst": "29ac0121964a",
+   "src": "65c4f4797b02"
+  },
+  "lean:Formal.scanMass|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "e44ba7979791"
+  },
+  "lean:Formal.scan_append|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "ba82872cac18"
+  },
+  "lean:Formal.scan_append|lean:Formal.scanMass": {
+   "dst": "e44ba7979791",
+   "src": "ba82872cac18"
+  },
+  "lean:Formal.scan_compatible|lean:Formal.Compatible": {
+   "dst": "1966f70fdd74",
+   "src": "4783fd042f9a"
+  },
+  "lean:Formal.scan_compatible|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "4783fd042f9a"
+  },
+  "lean:Formal.scan_compatible|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "4783fd042f9a"
+  },
+  "lean:Formal.scan_compatible|lean:Formal.scanMass": {
+   "dst": "e44ba7979791",
+   "src": "4783fd042f9a"
+  },
+  "lean:Formal.scan_nonneg|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "7a01999e4543"
+  },
+  "lean:Formal.scan_nonneg|lean:Formal.scanMass": {
+   "dst": "e44ba7979791",
+   "src": "7a01999e4543"
+  },
+  "lean:Formal.scan_positive|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "2500b1fef3b2"
+  },
+  "lean:Formal.scan_positive|lean:Formal.scanMass": {
+   "dst": "e44ba7979791",
+   "src": "2500b1fef3b2"
+  },
+  "lean:Formal.scan_total|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "537974378933"
+  },
+  "lean:Formal.scan_total|lean:Formal.scanMass": {
+   "dst": "e44ba7979791",
+   "src": "537974378933"
+  },
+  "lean:Formal.score_bracket|lean:Formal.CellMean": {
+   "dst": "7ca806667dd4",
+   "src": "b40136939e1e"
+  },
+  "lean:Formal.score_bracket|lean:Formal.scoreEnergy": {
+   "dst": "5de21255fb85",
+   "src": "b40136939e1e"
+  },
+  "lean:Formal.split|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "3d9a57f55bd1"
+  },
+  "lean:Formal.split|lean:Formal.Geometry": {
+   "dst": "1b24e968b2fb",
+   "src": "3d9a57f55bd1"
+  },
+  "lean:Formal.split|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "3d9a57f55bd1"
+  },
+  "lean:Formal.split|lean:Formal.form": {
+   "dst": "d8c990e924a2",
+   "src": "3d9a57f55bd1"
+  },
+  "lean:Formal.split|lean:Formal.meaning": {
+   "dst": "826144f05374",
+   "src": "3d9a57f55bd1"
+  },
+  "lean:Formal.split|lean:Formal.total": {
+   "dst": "1908a5aaa006",
+   "src": "3d9a57f55bd1"
+  },
+  "lean:Formal.squared_loss_tv|lean:Formal.scoreEnergy": {
+   "dst": "5de21255fb85",
+   "src": "002393d105fe"
+  },
+  "lean:Formal.start_concentrated|lean:Formal.Concentrated": {
+   "dst": "848dc784cec9",
+   "src": "b8065a4a7ed2"
+  },
+  "lean:Formal.start_concentrated|lean:Formal.start": {
+   "dst": "c653f25f1ee2",
+   "src": "b8065a4a7ed2"
+  },
+  "lean:Formal.start_congr|lean:Formal.AgreeOn": {
+   "dst": "5eaafcfba89f",
+   "src": "ba7b33a446a4"
+  },
+  "lean:Formal.start_congr|lean:Formal.start": {
+   "dst": "c653f25f1ee2",
+   "src": "ba7b33a446a4"
+  },
+  "lean:Formal.start_mass|lean:Formal.start": {
+   "dst": "c653f25f1ee2",
+   "src": "96fab19dfa53"
+  },
+  "lean:Formal.stationary_context_bound|lean:Formal.probRow": {
+   "dst": "968536692bdb",
+   "src": "7ae78f2c625c"
+  },
+  "lean:Formal.stationary_context_bound|lean:Formal.propagate": {
+   "dst": "a3f07b42a3be",
+   "src": "7ae78f2c625c"
+  },
+  "lean:Formal.stationary_context_bound|lean:Formal.rowGap": {
+   "dst": "29ac0121964a",
+   "src": "7ae78f2c625c"
+  },
+  "lean:Formal.sum_mul_condSite|lean:Formal.Joint": {
+   "dst": "690120a74644",
+   "src": "b4f3521ba4b4"
+  },
+  "lean:Formal.sum_mul_condSite|lean:Formal.condSite": {
+   "dst": "b7d03a16e173",
+   "src": "b4f3521ba4b4"
+  },
+  "lean:Formal.tilted_domination|lean:Formal.batchMass": {
+   "dst": "fae3a3abc094",
+   "src": "ab4e37fbefcb"
+  },
+  "lean:Formal.tilted_domination|lean:Formal.iidMass": {
+   "dst": "fa6437af0a1b",
+   "src": "ab4e37fbefcb"
+  },
+  "lean:Formal.total|lean:Formal.Conditionals": {
+   "dst": "9262b5fc2fc5",
+   "src": "1908a5aaa006"
+  },
+  "lean:Formal.total|lean:Formal.Geometry": {
+   "dst": "1b24e968b2fb",
+   "src": "1908a5aaa006"
+  },
+  "lean:Formal.total|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "1908a5aaa006"
+  },
+  "lean:Formal.total|lean:Formal.logUpdate": {
+   "dst": "823dda2af525",
+   "src": "1908a5aaa006"
+  },
+  "lean:Formal.tree_height_bounds|lean:Formal.BlockWithin": {
+   "dst": "d783158ca1a5",
+   "src": "cbd282027d62"
+  },
+  "lean:Formal.tree_represents|lean:Formal.FixedFunctions": {
+   "dst": "564c89197950",
+   "src": "0b57ae640de8"
+  },
+  "lean:Formal.tree_represents|lean:Formal.Represents": {
+   "dst": "cd7211225d88",
+   "src": "0b57ae640de8"
+  },
+  "lean:Formal.untouched|lean:Formal.lastState": {
+   "dst": "b89b20ae693c",
+   "src": "5f47ce424cb6"
+  },
+  "lean:Formal.update_pair_i|lean:Formal.pair": {
+   "dst": "5ef2f9215741",
+   "src": "1540c816bee4"
+  },
+  "lean:Formal.update_pair_k|lean:Formal.pair": {
+   "dst": "5ef2f9215741",
+   "src": "783965f6dd13"
+  },
+  "lean:Formal.weighted_mse_bound|lean:Formal.batchMean": {
+   "dst": "83fa6bc34ff1",
+   "src": "5ae0f7a69287"
+  },
+  "lean:Formal.weighted_mse_bound|lean:Formal.iidMass": {
+   "dst": "fa6437af0a1b",
+   "src": "5ae0f7a69287"
+  },
+  "lean:Formal.weighted_mse_bound|lean:Formal.scoreEnergy": {
+   "dst": "5de21255fb85",
+   "src": "5ae0f7a69287"
+  },
+  "lean:Formal.weighted_residual|lean:Formal.batchMean": {
+   "dst": "83fa6bc34ff1",
+   "src": "823fb6224e0a"
+  },
+  "meaning#interpretation|modes.A1": {
+   "dst": "71b99251ff3c",
+   "src": "408ff3150bfd"
+  },
+  "meaning#interpretation|modes.C7": {
+   "dst": "dfa55cb6ee78",
+   "src": "408ff3150bfd"
+  },
+  "meaning#interpretation|modes.C8": {
+   "dst": "62ee905667c3",
+   "src": "408ff3150bfd"
+  },
+  "meaning#interpretation|modes.C9": {
+   "dst": "bda55eb662ac",
+   "src": "408ff3150bfd"
+  },
+  "meaning#the-chord|meaning.A1": {
+   "dst": "24e1075e7dc2",
+   "src": "24dad16fb39d"
+  },
+  "meaning#the-chord|meaning.A2": {
+   "dst": "27c84402209a",
+   "src": "24dad16fb39d"
+  },
+  "meaning#the-chord|meaning.C5": {
+   "dst": "50f29604dc43",
+   "src": "24dad16fb39d"
+  },
+  "meaning#the-chord|meaning.C7": {
+   "dst": "1d2f6503cab5",
+   "src": "24dad16fb39d"
+  },
+  "meaning#the-chord|meaning.D18": {
+   "dst": "c3405fa2a4a9",
+   "src": "24dad16fb39d"
+  },
+  "meaning#the-chord|meaning.D6": {
+   "dst": "a51384d5d4e0",
+   "src": "24dad16fb39d"
+  },
+  "meaning#the-chord|meaning.D7": {
+   "dst": "8cf2a09c4bd1",
+   "src": "24dad16fb39d"
+  },
+  "meaning#the-chord|meaning.D8": {
+   "dst": "25db36e17c41",
+   "src": "24dad16fb39d"
+  },
+  "meaning#the-chord|meaning.D9": {
+   "dst": "d4eb52e3ed14",
+   "src": "24dad16fb39d"
+  },
+  "meaning#the-chord|meaning.O3": {
+   "dst": "f5cff1e58d93",
+   "src": "24dad16fb39d"
+  },
+  "meaning#two-models-where-a3-holds|meaning.L11": {
+   "dst": "38832d0a0821",
+   "src": "55b13148f371"
+  },
+  "meaning#two-models-where-a3-holds|meaning.M1": {
+   "dst": "66701fba0623",
+   "src": "55b13148f371"
+  },
+  "meaning#two-models-where-a3-holds|meaning.M2": {
+   "dst": "5348290853a3",
+   "src": "55b13148f371"
+  },
+  "meaning#two-models-where-a3-holds|meaning.R1": {
+   "dst": "0577e50088d2",
+   "src": "55b13148f371"
+  },
+  "meaning#two-models-where-a3-holds|meaning.R2": {
+   "dst": "9a0cb7e24c59",
+   "src": "55b13148f371"
+  },
+  "meaning#two-models-where-a3-holds|meaning.T1": {
+   "dst": "94934370b147",
+   "src": "55b13148f371"
+  },
+  "meaning#two-models-where-a3-holds|meaning.T2": {
+   "dst": "1d5a1a7afdcd",
+   "src": "55b13148f371"
+  },
+  "meaning#two-models-where-a3-holds|meaning.T3": {
+   "dst": "375a20b70218",
+   "src": "55b13148f371"
+  },
+  "meaning#two-models-where-a3-holds|meaning.T4": {
+   "dst": "c72eb255bafe",
+   "src": "55b13148f371"
+  },
+  "meaning#what-the-distance-split-measures|meaning.C12": {
+   "dst": "596da602fed5",
+   "src": "a57d3ef48fec"
+  },
+  "meaning#what-the-distance-split-measures|meaning.C14": {
+   "dst": "f71307077711",
+   "src": "a57d3ef48fec"
+  },
+  "meaning#what-the-distance-split-measures|meaning.C6": {
+   "dst": "d4223efda6d3",
+   "src": "a57d3ef48fec"
+  },
+  "meaning#what-the-distance-split-measures|meaning.C7": {
+   "dst": "1d2f6503cab5",
+   "src": "a57d3ef48fec"
+  },
+  "meaning#what-the-distance-split-measures|meaning.C8": {
+   "dst": "1fb3e71e0107",
+   "src": "a57d3ef48fec"
+  },
+  "meaning#what-the-distance-split-measures|meaning.D10": {
+   "dst": "a81b5839dd42",
+   "src": "a57d3ef48fec"
+  },
+  "meaning#what-the-distance-split-measures|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "a57d3ef48fec"
+  },
+  "meaning#what-the-distance-split-measures|meaning.D12": {
+   "dst": "f759b5224a07",
+   "src": "a57d3ef48fec"
+  },
+  "meaning#what-the-distance-split-measures|meaning.D17": {
+   "dst": "73a9e3459e5d",
+   "src": "a57d3ef48fec"
+  },
+  "meaning#what-the-distance-split-measures|meaning.L8": {
+   "dst": "a84fe3341ef7",
+   "src": "a57d3ef48fec"
+  },
+  "meaning#what-the-distance-split-measures|meaning.S11": {
+   "dst": "864319e19d09",
+   "src": "a57d3ef48fec"
+  },
+  "meaning#what-the-fixed-function-argument-established|meaning.A3": {
+   "dst": "40f34ece8a9b",
+   "src": "d493a205677b"
+  },
+  "meaning#what-the-fixed-function-argument-established|meaning.C10": {
+   "dst": "ae427ca675a4",
+   "src": "d493a205677b"
+  },
+  "meaning#what-the-fixed-function-argument-established|meaning.C15": {
+   "dst": "84b3dd269afe",
+   "src": "d493a205677b"
+  },
+  "meaning#what-the-fixed-function-argument-established|meaning.C16": {
+   "dst": "5898dd705683",
+   "src": "d493a205677b"
+  },
+  "meaning#what-the-fixed-function-argument-established|meaning.C9": {
+   "dst": "dcf75c261d47",
+   "src": "d493a205677b"
+  },
+  "meaning#what-the-fixed-function-argument-established|meaning.D13": {
+   "dst": "3425a4806e0d",
+   "src": "d493a205677b"
+  },
+  "meaning#what-the-fixed-function-argument-established|meaning.D14": {
+   "dst": "8e9db58dbbaf",
+   "src": "d493a205677b"
+  },
+  "meaning#what-the-fixed-function-argument-established|meaning.D16": {
+   "dst": "1c19c3a45f3b",
+   "src": "d493a205677b"
+  },
+  "meaning#what-the-fixed-function-argument-established|modes.C3": {
+   "dst": "77b8e19fb4fe",
+   "src": "d493a205677b"
+  },
+  "meaning#what-the-fixed-function-argument-established|modes.C5": {
+   "dst": "a39af3f0689c",
+   "src": "d493a205677b"
+  },
+  "meaning#what-we-start-from|meaning.C2": {
+   "dst": "2da6657232fa",
+   "src": "caebe67a38e7"
+  },
+  "meaning#what-we-start-from|meaning.C3": {
+   "dst": "f11c3e9e64c0",
+   "src": "caebe67a38e7"
+  },
+  "meaning#what-we-start-from|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "caebe67a38e7"
+  },
+  "meaning#what-we-start-from|meaning.O1": {
+   "dst": "5bb95ebd9a82",
+   "src": "caebe67a38e7"
+  },
+  "meaning#what-we-start-from|meaning.O2": {
+   "dst": "d7371b384428",
+   "src": "caebe67a38e7"
+  },
+  "meaning.A1|meaning.D13": {
+   "dst": "3425a4806e0d",
+   "src": "24e1075e7dc2"
+  },
+  "meaning.A1|meaning.D18": {
+   "dst": "c3405fa2a4a9",
+   "src": "24e1075e7dc2"
+  },
+  "meaning.A1|meaning.D8": {
+   "dst": "25db36e17c41",
+   "src": "24e1075e7dc2"
+  },
+  "meaning.A1|meaning.D9": {
+   "dst": "d4eb52e3ed14",
+   "src": "24e1075e7dc2"
+  },
+  "meaning.A2|meaning.A1": {
+   "dst": "24e1075e7dc2",
+   "src": "27c84402209a"
+  },
+  "meaning.A2|meaning.D15": {
+   "dst": "3319ce8160b2",
+   "src": "27c84402209a"
+  },
+  "meaning.A2|meaning.D8": {
+   "dst": "25db36e17c41",
+   "src": "27c84402209a"
+  },
+  "meaning.A3|meaning.D13": {
+   "dst": "3425a4806e0d",
+   "src": "40f34ece8a9b"
+  },
+  "meaning.A3|meaning.D14": {
+   "dst": "8e9db58dbbaf",
+   "src": "40f34ece8a9b"
+  },
+  "meaning.C10|lean:Formal.finrank_liveSpan_le": {
+   "dst": "303552ae9f05",
+   "src": "ae427ca675a4"
+  },
+  "meaning.C10|lean:Formal.grid_liveSpan": {
+   "dst": "2a92e4a1e9b2",
+   "src": "ae427ca675a4"
+  },
+  "meaning.C10|lean:Formal.liveSpan_mono": {
+   "dst": "15d24ec4a656",
+   "src": "ae427ca675a4"
+  },
+  "meaning.C10|meaning.A3": {
+   "dst": "40f34ece8a9b",
+   "src": "ae427ca675a4"
+  },
+  "meaning.C10|meaning.C9": {
+   "dst": "dcf75c261d47",
+   "src": "ae427ca675a4"
+  },
+  "meaning.C10|meaning.D14": {
+   "dst": "8e9db58dbbaf",
+   "src": "ae427ca675a4"
+  },
+  "meaning.C10|meaning.D16": {
+   "dst": "1c19c3a45f3b",
+   "src": "ae427ca675a4"
+  },
+  "meaning.C11|lean:Formal.receive_eq_send": {
+   "dst": "3a58acb406e4",
+   "src": "bc4a085e23c7"
+  },
+  "meaning.C11|meaning.C7": {
+   "dst": "1d2f6503cab5",
+   "src": "bc4a085e23c7"
+  },
+  "meaning.C11|meaning.D9": {
+   "dst": "d4eb52e3ed14",
+   "src": "bc4a085e23c7"
+  },
+  "meaning.C11|meaning.S7": {
+   "dst": "17b4976760f5",
+   "src": "bc4a085e23c7"
+  },
+  "meaning.C12|lean:Formal.form_swap": {
+   "dst": "82a5a2b7640b",
+   "src": "596da602fed5"
+  },
+  "meaning.C12|lean:Formal.meaning_sub_swap": {
+   "dst": "855ce59c5c2a",
+   "src": "596da602fed5"
+  },
+  "meaning.C12|lean:Formal.meaning_swap": {
+   "dst": "566855ca6b15",
+   "src": "596da602fed5"
+  },
+  "meaning.C12|meaning.D10": {
+   "dst": "a81b5839dd42",
+   "src": "596da602fed5"
+  },
+  "meaning.C12|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "596da602fed5"
+  },
+  "meaning.C13|lean:Formal.corpusPrior_pos": {
+   "dst": "623f119d4972",
+   "src": "c5d2e8515c00"
+  },
+  "meaning.C13|lean:Formal.corpusPrior_sum": {
+   "dst": "edeaa27c4e31",
+   "src": "c5d2e8515c00"
+  },
+  "meaning.C13|meaning.D17": {
+   "dst": "73a9e3459e5d",
+   "src": "c5d2e8515c00"
+  },
+  "meaning.C13|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "c5d2e8515c00"
+  },
+  "meaning.C14|lean:Formal.corpusPrior_joint": {
+   "dst": "d3c171d3fa3e",
+   "src": "f71307077711"
+  },
+  "meaning.C14|meaning.D17": {
+   "dst": "73a9e3459e5d",
+   "src": "f71307077711"
+  },
+  "meaning.C14|meaning.D3": {
+   "dst": "514d0b5e71b0",
+   "src": "f71307077711"
+  },
+  "meaning.C15|lean:Formal.represents_extend": {
+   "dst": "8c4b97248e34",
+   "src": "84b3dd269afe"
+  },
+  "meaning.C15|lean:Formal.shift_radius": {
+   "dst": "15565620ae61",
+   "src": "84b3dd269afe"
+  },
+  "meaning.C15|meaning.A3": {
+   "dst": "40f34ece8a9b",
+   "src": "84b3dd269afe"
+  },
+  "meaning.C15|meaning.C12": {
+   "dst": "596da602fed5",
+   "src": "84b3dd269afe"
+  },
+  "meaning.C15|meaning.D14": {
+   "dst": "8e9db58dbbaf",
+   "src": "84b3dd269afe"
+  },
+  "meaning.C15|meaning.D16": {
+   "dst": "1c19c3a45f3b",
+   "src": "84b3dd269afe"
+  },
+  "meaning.C16|lean:Formal.coordinate_representation": {
+   "dst": "5259fe60205c",
+   "src": "5898dd705683"
+  },
+  "meaning.C16|meaning.A3": {
+   "dst": "40f34ece8a9b",
+   "src": "5898dd705683"
+  },
+  "meaning.C16|meaning.D13": {
+   "dst": "3425a4806e0d",
+   "src": "5898dd705683"
+  },
+  "meaning.C16|meaning.D14": {
+   "dst": "8e9db58dbbaf",
+   "src": "5898dd705683"
+  },
+  "meaning.C2|lean:Formal.compatible_pair_identity": {
+   "dst": "dbeaaeb611a7",
+   "src": "2da6657232fa"
+  },
+  "meaning.C2|lean:Formal.not_compatible_of_violation": {
+   "dst": "3495df1bf1f8",
+   "src": "2da6657232fa"
+  },
+  "meaning.C2|meaning.D3": {
+   "dst": "514d0b5e71b0",
+   "src": "2da6657232fa"
+  },
+  "meaning.C2|meaning.L3": {
+   "dst": "8ec67849bcd4",
+   "src": "2da6657232fa"
+  },
+  "meaning.C2|meaning.O1": {
+   "dst": "5bb95ebd9a82",
+   "src": "2da6657232fa"
+  },
+  "meaning.C2|meaning.S1": {
+   "dst": "20ff5aea1975",
+   "src": "2da6657232fa"
+  },
+  "meaning.C3|lean:Formal.not_weakCoupling": {
+   "dst": "e5bb19805c48",
+   "src": "f11c3e9e64c0"
+  },
+  "meaning.C3|meaning.D4": {
+   "dst": "b563e96dcd0a",
+   "src": "f11c3e9e64c0"
+  },
+  "meaning.C3|meaning.D5": {
+   "dst": "724d98db8454",
+   "src": "f11c3e9e64c0"
+  },
+  "meaning.C3|meaning.L5": {
+   "dst": "b2053f73ea43",
+   "src": "f11c3e9e64c0"
+  },
+  "meaning.C3|meaning.L6": {
+   "dst": "568a9b35f92a",
+   "src": "f11c3e9e64c0"
+  },
+  "meaning.C3|meaning.O2": {
+   "dst": "d7371b384428",
+   "src": "f11c3e9e64c0"
+  },
+  "meaning.C5|lean:Formal.chord_all": {
+   "dst": "a164cd3a0dd3",
+   "src": "50f29604dc43"
+  },
+  "meaning.C5|lean:Formal.chord_congr": {
+   "dst": "504c1a235b55",
+   "src": "50f29604dc43"
+  },
+  "meaning.C5|lean:Formal.chord_indep_receiver": {
+   "dst": "2990d74842f4",
+   "src": "50f29604dc43"
+  },
+  "meaning.C5|lean:Formal.chord_pos": {
+   "dst": "2b492513149f",
+   "src": "50f29604dc43"
+  },
+  "meaning.C5|lean:Formal.prior_indep": {
+   "dst": "dcacfdabab23",
+   "src": "50f29604dc43"
+  },
+  "meaning.C5|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "50f29604dc43"
+  },
+  "meaning.C5|meaning.D6": {
+   "dst": "a51384d5d4e0",
+   "src": "50f29604dc43"
+  },
+  "meaning.C5|meaning.D7": {
+   "dst": "8cf2a09c4bd1",
+   "src": "50f29604dc43"
+  },
+  "meaning.C5|meaning.D8": {
+   "dst": "25db36e17c41",
+   "src": "50f29604dc43"
+  },
+  "meaning.C5|meaning.D9": {
+   "dst": "d4eb52e3ed14",
+   "src": "50f29604dc43"
+  },
+  "meaning.C5|meaning.S1": {
+   "dst": "20ff5aea1975",
+   "src": "50f29604dc43"
+  },
+  "meaning.C6|lean:Formal.meaning_empty": {
+   "dst": "c141db950a33",
+   "src": "d4223efda6d3"
+  },
+  "meaning.C6|lean:Formal.meaning_one": {
+   "dst": "7ad1bcfa4f17",
+   "src": "d4223efda6d3"
+  },
+  "meaning.C6|lean:Formal.split": {
+   "dst": "3d9a57f55bd1",
+   "src": "d4223efda6d3"
+  },
+  "meaning.C6|meaning.D10": {
+   "dst": "a81b5839dd42",
+   "src": "d4223efda6d3"
+  },
+  "meaning.C6|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "d4223efda6d3"
+  },
+  "meaning.C6|meaning.D9": {
+   "dst": "d4eb52e3ed14",
+   "src": "d4223efda6d3"
+  },
+  "meaning.C7|lean:Formal.chord_joint": {
+   "dst": "d97c231ede37",
+   "src": "1d2f6503cab5"
+  },
+  "meaning.C7|meaning.C14": {
+   "dst": "f71307077711",
+   "src": "1d2f6503cab5"
+  },
+  "meaning.C7|meaning.C6": {
+   "dst": "d4223efda6d3",
+   "src": "1d2f6503cab5"
+  },
+  "meaning.C7|meaning.D10": {
+   "dst": "a81b5839dd42",
+   "src": "1d2f6503cab5"
+  },
+  "meaning.C7|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "1d2f6503cab5"
+  },
+  "meaning.C7|meaning.D3": {
+   "dst": "514d0b5e71b0",
+   "src": "1d2f6503cab5"
+  },
+  "meaning.C7|meaning.D8": {
+   "dst": "25db36e17c41",
+   "src": "1d2f6503cab5"
+  },
+  "meaning.C7|meaning.D9": {
+   "dst": "d4eb52e3ed14",
+   "src": "1d2f6503cab5"
+  },
+  "meaning.C7|meaning.S3": {
+   "dst": "28109a0e9b3c",
+   "src": "1d2f6503cab5"
+  },
+  "meaning.C8|meaning.D10": {
+   "dst": "a81b5839dd42",
+   "src": "1fb3e71e0107"
+  },
+  "meaning.C8|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "1fb3e71e0107"
+  },
+  "meaning.C8|meaning.D12": {
+   "dst": "f759b5224a07",
+   "src": "1fb3e71e0107"
+  },
+  "meaning.C8|meaning.D4": {
+   "dst": "b563e96dcd0a",
+   "src": "1fb3e71e0107"
+  },
+  "meaning.C8|meaning.D5": {
+   "dst": "724d98db8454",
+   "src": "1fb3e71e0107"
+  },
+  "meaning.C8|meaning.D6": {
+   "dst": "a51384d5d4e0",
+   "src": "1fb3e71e0107"
+  },
+  "meaning.C8|meaning.D7": {
+   "dst": "8cf2a09c4bd1",
+   "src": "1fb3e71e0107"
+  },
+  "meaning.C8|meaning.D8": {
+   "dst": "25db36e17c41",
+   "src": "1fb3e71e0107"
+  },
+  "meaning.C8|meaning.D9": {
+   "dst": "d4eb52e3ed14",
+   "src": "1fb3e71e0107"
+  },
+  "meaning.C8|meaning.S4": {
+   "dst": "0bc93352c957",
+   "src": "1fb3e71e0107"
+  },
+  "meaning.C9|lean:Formal.form_mod_liveSpan": {
+   "dst": "175c9cfbc385",
+   "src": "dcf75c261d47"
+  },
+  "meaning.C9|lean:Formal.live_antitone": {
+   "dst": "4ffce6895dd9",
+   "src": "dcf75c261d47"
+  },
+  "meaning.C9|lean:Formal.near_liveSpan": {
+   "dst": "43aa3cbddeb5",
+   "src": "dcf75c261d47"
+  },
+  "meaning.C9|meaning.A3": {
+   "dst": "40f34ece8a9b",
+   "src": "dcf75c261d47"
+  },
+  "meaning.C9|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "dcf75c261d47"
+  },
+  "meaning.C9|meaning.D14": {
+   "dst": "8e9db58dbbaf",
+   "src": "dcf75c261d47"
+  },
+  "meaning.C9|meaning.D16": {
+   "dst": "1c19c3a45f3b",
+   "src": "dcf75c261d47"
+  },
+  "meaning.D10|lean:Formal.logUpdate": {
+   "dst": "823dda2af525",
+   "src": "a81b5839dd42"
+  },
+  "meaning.D10|lean:Formal.total": {
+   "dst": "1908a5aaa006",
+   "src": "a81b5839dd42"
+  },
+  "meaning.D10|meaning.D17": {
+   "dst": "73a9e3459e5d",
+   "src": "a81b5839dd42"
+  },
+  "meaning.D10|meaning.D9": {
+   "dst": "d4eb52e3ed14",
+   "src": "a81b5839dd42"
+  },
+  "meaning.D11|lean:Formal.far": {
+   "dst": "95f49626c00f",
+   "src": "4ed7f581b895"
+  },
+  "meaning.D11|lean:Formal.form": {
+   "dst": "d8c990e924a2",
+   "src": "4ed7f581b895"
+  },
+  "meaning.D11|lean:Formal.meaning": {
+   "dst": "826144f05374",
+   "src": "4ed7f581b895"
+  },
+  "meaning.D11|meaning.D10": {
+   "dst": "a81b5839dd42",
+   "src": "4ed7f581b895"
+  },
+  "meaning.D12|meaning.D10": {
+   "dst": "a81b5839dd42",
+   "src": "f759b5224a07"
+  },
+  "meaning.D12|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "f759b5224a07"
+  },
+  "meaning.D12|meaning.D13": {
+   "dst": "3425a4806e0d",
+   "src": "f759b5224a07"
+  },
+  "meaning.D12|meaning.D18": {
+   "dst": "c3405fa2a4a9",
+   "src": "f759b5224a07"
+  },
+  "meaning.D12|meaning.D9": {
+   "dst": "d4eb52e3ed14",
+   "src": "f759b5224a07"
+  },
+  "meaning.D12|meaning.S11": {
+   "dst": "864319e19d09",
+   "src": "f759b5224a07"
+  },
+  "meaning.D12|meaning.S4": {
+   "dst": "0bc93352c957",
+   "src": "f759b5224a07"
+  },
+  "meaning.D13|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "3425a4806e0d"
+  },
+  "meaning.D14|meaning.D13": {
+   "dst": "3425a4806e0d",
+   "src": "8e9db58dbbaf"
+  },
+  "meaning.D15|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "3319ce8160b2"
+  },
+  "meaning.D16|lean:Formal.live": {
+   "dst": "875d78df0b06",
+   "src": "1c19c3a45f3b"
+  },
+  "meaning.D16|lean:Formal.liveSpan": {
+   "dst": "e0677d534354",
+   "src": "1c19c3a45f3b"
+  },
+  "meaning.D16|meaning.A3": {
+   "dst": "40f34ece8a9b",
+   "src": "1c19c3a45f3b"
+  },
+  "meaning.D17|lean:Formal.corpusPrior": {
+   "dst": "c81003601615",
+   "src": "73a9e3459e5d"
+  },
+  "meaning.D17|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "73a9e3459e5d"
+  },
+  "meaning.D18|meaning.D13": {
+   "dst": "3425a4806e0d",
+   "src": "c3405fa2a4a9"
+  },
+  "meaning.D2|meaning.D1": {
+   "dst": "665edcb1c429",
+   "src": "09014d92d97e"
+  },
+  "meaning.D3|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "514d0b5e71b0"
+  },
+  "meaning.D4|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "b563e96dcd0a"
+  },
+  "meaning.D5|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "724d98db8454"
+  },
+  "meaning.D6|lean:Formal.Rule": {
+   "dst": "87eec7e7d0af",
+   "src": "a51384d5d4e0"
+  },
+  "meaning.D6|lean:Formal.Rule.Nonneg": {
+   "dst": "3bc8a1bd1662",
+   "src": "a51384d5d4e0"
+  },
+  "meaning.D6|lean:Formal.Rule.Valid": {
+   "dst": "d9d5866b6430",
+   "src": "a51384d5d4e0"
+  },
+  "meaning.D6|meaning.D1": {
+   "dst": "665edcb1c429",
+   "src": "a51384d5d4e0"
+  },
+  "meaning.D6|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "a51384d5d4e0"
+  },
+  "meaning.D7|lean:Formal.start": {
+   "dst": "c653f25f1ee2",
+   "src": "8cf2a09c4bd1"
+  },
+  "meaning.D7|meaning.D6": {
+   "dst": "a51384d5d4e0",
+   "src": "8cf2a09c4bd1"
+  },
+  "meaning.D8|lean:Formal.readout": {
+   "dst": "3d059c70314e",
+   "src": "25db36e17c41"
+  },
+  "meaning.D8|meaning.D6": {
+   "dst": "a51384d5d4e0",
+   "src": "25db36e17c41"
+  },
+  "meaning.D8|meaning.D7": {
+   "dst": "8cf2a09c4bd1",
+   "src": "25db36e17c41"
+  },
+  "meaning.D9|lean:Formal.chord": {
+   "dst": "49cb1ccf72c4",
+   "src": "d4eb52e3ed14"
+  },
+  "meaning.D9|meaning.D8": {
+   "dst": "25db36e17c41",
+   "src": "d4eb52e3ed14"
+  },
+  "meaning.L4|meaning.L3": {
+   "dst": "8ec67849bcd4",
+   "src": "7d946f88ff71"
+  },
+  "meaning.L5|meaning.D4": {
+   "dst": "b563e96dcd0a",
+   "src": "b2053f73ea43"
+  },
+  "meaning.L6|meaning.D4": {
+   "dst": "b563e96dcd0a",
+   "src": "568a9b35f92a"
+  },
+  "meaning.LB|lean:Formal.abs_log_one_add_sub_le": {
+   "dst": "edfc8a85abf2",
+   "src": "94d7c8d11580"
+  },
+  "meaning.LB|lean:Formal.log_one_add_bounds": {
+   "dst": "dd7884e28d42",
+   "src": "94d7c8d11580"
+  },
+  "meaning.LB|meaning.S8": {
+   "dst": "c44fd8728f63",
+   "src": "94d7c8d11580"
+  },
+  "meaning.M1|lean:Formal.markov_bridge": {
+   "dst": "e3717335c7f3",
+   "src": "66701fba0623"
+  },
+  "meaning.M1|lean:Formal.markov_reach": {
+   "dst": "57967c59bdff",
+   "src": "66701fba0623"
+  },
+  "meaning.M1|meaning.C7": {
+   "dst": "1d2f6503cab5",
+   "src": "66701fba0623"
+  },
+  "meaning.M1|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "66701fba0623"
+  },
+  "meaning.M1|meaning.LB": {
+   "dst": "94d7c8d11580",
+   "src": "66701fba0623"
+  },
+  "meaning.M1|meaning.R1": {
+   "dst": "0577e50088d2",
+   "src": "66701fba0623"
+  },
+  "meaning.M1|meaning.S6": {
+   "dst": "f7b33322f1f2",
+   "src": "66701fba0623"
+  },
+  "meaning.M1|meaning.S9": {
+   "dst": "9301ec994d21",
+   "src": "66701fba0623"
+  },
+  "meaning.M2|lean:Formal.markov_represents": {
+   "dst": "4a828830754b",
+   "src": "5348290853a3"
+  },
+  "meaning.M2|meaning.A3": {
+   "dst": "40f34ece8a9b",
+   "src": "5348290853a3"
+  },
+  "meaning.M2|meaning.M1": {
+   "dst": "66701fba0623",
+   "src": "5348290853a3"
+  },
+  "meaning.M2|meaning.R1": {
+   "dst": "0577e50088d2",
+   "src": "5348290853a3"
+  },
+  "meaning.M2|meaning.S6": {
+   "dst": "f7b33322f1f2",
+   "src": "5348290853a3"
+  },
+  "meaning.O1|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "5bb95ebd9a82"
+  },
+  "meaning.O1|meaning.L3": {
+   "dst": "8ec67849bcd4",
+   "src": "5bb95ebd9a82"
+  },
+  "meaning.O2|meaning.D5": {
+   "dst": "724d98db8454",
+   "src": "d7371b384428"
+  },
+  "meaning.O3|meaning.D5": {
+   "dst": "724d98db8454",
+   "src": "f5cff1e58d93"
+  },
+  "meaning.O3|meaning.D6": {
+   "dst": "a51384d5d4e0",
+   "src": "f5cff1e58d93"
+  },
+  "meaning.R1|meaning.D1": {
+   "dst": "665edcb1c429",
+   "src": "0577e50088d2"
+  },
+  "meaning.R1|meaning.D3": {
+   "dst": "514d0b5e71b0",
+   "src": "0577e50088d2"
+  },
+  "meaning.R1|meaning.S6": {
+   "dst": "f7b33322f1f2",
+   "src": "0577e50088d2"
+  },
+  "meaning.R2|meaning.D1": {
+   "dst": "665edcb1c429",
+   "src": "9a0cb7e24c59"
+  },
+  "meaning.R2|meaning.S6": {
+   "dst": "f7b33322f1f2",
+   "src": "9a0cb7e24c59"
+  },
+  "meaning.S1|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "20ff5aea1975"
+  },
+  "meaning.T1|lean:Formal.tree_mix": {
+   "dst": "9e629dc91960",
+   "src": "94934370b147"
+  },
+  "meaning.T1|lean:Formal.tree_reach": {
+   "dst": "fe64a9ca8e8d",
+   "src": "94934370b147"
+  },
+  "meaning.T1|meaning.C7": {
+   "dst": "1d2f6503cab5",
+   "src": "94934370b147"
+  },
+  "meaning.T1|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "94934370b147"
+  },
+  "meaning.T1|meaning.LB": {
+   "dst": "94d7c8d11580",
+   "src": "94934370b147"
+  },
+  "meaning.T1|meaning.R2": {
+   "dst": "9a0cb7e24c59",
+   "src": "94934370b147"
+  },
+  "meaning.T1|meaning.S10": {
+   "dst": "b8246023569d",
+   "src": "94934370b147"
+  },
+  "meaning.T1|meaning.S6": {
+   "dst": "f7b33322f1f2",
+   "src": "94934370b147"
+  },
+  "meaning.T2|lean:Formal.blockWithin_of_le": {
+   "dst": "0b7126093874",
+   "src": "1d5a1a7afdcd"
+  },
+  "meaning.T2|lean:Formal.le_of_blockWithin": {
+   "dst": "3b17e1561dfa",
+   "src": "1d5a1a7afdcd"
+  },
+  "meaning.T2|lean:Formal.tree_height_bounds": {
+   "dst": "cbd282027d62",
+   "src": "1d5a1a7afdcd"
+  },
+  "meaning.T2|lean:Formal.tree_rate_bounds": {
+   "dst": "970c226e41cb",
+   "src": "1d5a1a7afdcd"
+  },
+  "meaning.T2|meaning.R2": {
+   "dst": "9a0cb7e24c59",
+   "src": "1d5a1a7afdcd"
+  },
+  "meaning.T2|meaning.T1": {
+   "dst": "94934370b147",
+   "src": "1d5a1a7afdcd"
+  },
+  "meaning.T3|lean:Formal.tree_represents": {
+   "dst": "0b57ae640de8",
+   "src": "375a20b70218"
+  },
+  "meaning.T3|lean:Formal.zero_mode_bound": {
+   "dst": "8976f5952488",
+   "src": "375a20b70218"
+  },
+  "meaning.T3|meaning.A3": {
+   "dst": "40f34ece8a9b",
+   "src": "375a20b70218"
+  },
+  "meaning.T3|meaning.S6": {
+   "dst": "f7b33322f1f2",
+   "src": "375a20b70218"
+  },
+  "meaning.T3|meaning.T1": {
+   "dst": "94934370b147",
+   "src": "375a20b70218"
+  },
+  "meaning.T3|meaning.T2": {
+   "dst": "1d5a1a7afdcd",
+   "src": "375a20b70218"
+  },
+  "meaning.T4|lean:Formal.emission": {
+   "dst": "b5a0d34dd6a8",
+   "src": "c72eb255bafe"
+  },
+  "meaning.T4|lean:Formal.emission_normalized": {
+   "dst": "96404c0f663e",
+   "src": "c72eb255bafe"
+  },
+  "meaning.T4|lean:Formal.tree_random": {
+   "dst": "ce49b395a594",
+   "src": "c72eb255bafe"
+  },
+  "meaning.T4|meaning.C7": {
+   "dst": "1d2f6503cab5",
+   "src": "c72eb255bafe"
+  },
+  "meaning.T4|meaning.R2": {
+   "dst": "9a0cb7e24c59",
+   "src": "c72eb255bafe"
+  },
+  "meaning.T4|meaning.S10": {
+   "dst": "b8246023569d",
+   "src": "c72eb255bafe"
+  },
+  "meaning.T4|meaning.S6": {
+   "dst": "f7b33322f1f2",
+   "src": "c72eb255bafe"
+  },
+  "meaning.T4|meaning.T1": {
+   "dst": "94934370b147",
+   "src": "c72eb255bafe"
+  },
+  "modes#finding-modes|modes.C3": {
+   "dst": "77b8e19fb4fe",
+   "src": "831a366ceb2e"
+  },
+  "modes#finding-modes|modes.D4": {
+   "dst": "094e02d74895",
+   "src": "831a366ceb2e"
+  },
+  "modes#finding-the-same-contrast-nearby|modes.A1": {
+   "dst": "71b99251ff3c",
+   "src": "d35f44cc883a"
+  },
+  "modes#finding-the-same-contrast-nearby|modes.C4": {
+   "dst": "056178cfc974",
+   "src": "d35f44cc883a"
+  },
+  "modes#finding-the-same-contrast-nearby|modes.C5": {
+   "dst": "a39af3f0689c",
+   "src": "d35f44cc883a"
+  },
+  "modes#finding-the-same-contrast-nearby|modes.D5": {
+   "dst": "cc7416a3e4ac",
+   "src": "d35f44cc883a"
+  },
+  "modes#two-checks-where-the-answers-are-known|modes.C8": {
+   "dst": "62ee905667c3",
+   "src": "4d69bb9e68f8"
+  },
+  "modes#two-checks-where-the-answers-are-known|modes.C9": {
+   "dst": "bda55eb662ac",
+   "src": "4d69bb9e68f8"
+  },
+  "modes#two-checks-where-the-answers-are-known|modes.O1": {
+   "dst": "d06adaa3251d",
+   "src": "4d69bb9e68f8"
+  },
+  "modes#two-checks-where-the-answers-are-known|modes.O2": {
+   "dst": "4b4c2d83fe5a",
+   "src": "4d69bb9e68f8"
+  },
+  "modes#what-survives-when-we-hide-the-neighbours|modes.C1": {
+   "dst": "badc75784739",
+   "src": "0d96fbc332c3"
+  },
+  "modes#what-survives-when-we-hide-the-neighbours|modes.C2": {
+   "dst": "7440fbfc64d5",
+   "src": "0d96fbc332c3"
+  },
+  "modes#what-survives-when-we-hide-the-neighbours|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "0d96fbc332c3"
+  },
+  "modes#what-survives-when-we-hide-the-neighbours|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "0d96fbc332c3"
+  },
+  "modes#what-survives-when-we-hide-the-neighbours|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "0d96fbc332c3"
+  },
+  "modes#what-the-chain-has-to-estimate|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "39f093035b6b"
+  },
+  "modes#what-the-chain-has-to-estimate|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "39f093035b6b"
+  },
+  "modes#what-the-chain-has-to-estimate|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "39f093035b6b"
+  },
+  "modes#what-the-chain-has-to-estimate|modes.C10": {
+   "dst": "900d7243f607",
+   "src": "39f093035b6b"
+  },
+  "modes#what-the-chain-has-to-estimate|modes.C11": {
+   "dst": "60cd24a1e04b",
+   "src": "39f093035b6b"
+  },
+  "modes#what-the-chain-has-to-estimate|modes.C12": {
+   "dst": "99f29cdddd2c",
+   "src": "39f093035b6b"
+  },
+  "modes#what-the-chain-has-to-estimate|modes.C13": {
+   "dst": "401f286bcda4",
+   "src": "39f093035b6b"
+  },
+  "modes#what-the-chain-has-to-estimate|modes.C6": {
+   "dst": "348f390a7bcf",
+   "src": "39f093035b6b"
+  },
+  "modes#what-the-chain-has-to-estimate|modes.C7": {
+   "dst": "dfa55cb6ee78",
+   "src": "39f093035b6b"
+  },
+  "modes#what-the-chain-has-to-estimate|modes.D6": {
+   "dst": "2a7d4331c4da",
+   "src": "39f093035b6b"
+  },
+  "modes.A1|modes.C12": {
+   "dst": "99f29cdddd2c",
+   "src": "71b99251ff3c"
+  },
+  "modes.A1|modes.C6": {
+   "dst": "348f390a7bcf",
+   "src": "71b99251ff3c"
+  },
+  "modes.A1|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "71b99251ff3c"
+  },
+  "modes.A1|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "71b99251ff3c"
+  },
+  "modes.A1|modes.D4": {
+   "dst": "094e02d74895",
+   "src": "71b99251ff3c"
+  },
+  "modes.C10|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "900d7243f607"
+  },
+  "modes.C10|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "900d7243f607"
+  },
+  "modes.C10|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "900d7243f607"
+  },
+  "modes.C10|modes.D4": {
+   "dst": "094e02d74895",
+   "src": "900d7243f607"
+  },
+  "modes.C11|meaning.D6": {
+   "dst": "a51384d5d4e0",
+   "src": "60cd24a1e04b"
+  },
+  "modes.C11|meaning.D7": {
+   "dst": "8cf2a09c4bd1",
+   "src": "60cd24a1e04b"
+  },
+  "modes.C11|modes.C6": {
+   "dst": "348f390a7bcf",
+   "src": "60cd24a1e04b"
+  },
+  "modes.C11|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "60cd24a1e04b"
+  },
+  "modes.C11|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "60cd24a1e04b"
+  },
+  "modes.C11|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "60cd24a1e04b"
+  },
+  "modes.C11|modes.D6": {
+   "dst": "2a7d4331c4da",
+   "src": "60cd24a1e04b"
+  },
+  "modes.C12|modes.C6": {
+   "dst": "348f390a7bcf",
+   "src": "99f29cdddd2c"
+  },
+  "modes.C12|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "99f29cdddd2c"
+  },
+  "modes.C12|modes.D4": {
+   "dst": "094e02d74895",
+   "src": "99f29cdddd2c"
+  },
+  "modes.C13|modes.C6": {
+   "dst": "348f390a7bcf",
+   "src": "401f286bcda4"
+  },
+  "modes.C13|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "401f286bcda4"
+  },
+  "modes.C13|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "401f286bcda4"
+  },
+  "modes.C13|modes.D6": {
+   "dst": "2a7d4331c4da",
+   "src": "401f286bcda4"
+  },
+  "modes.C1|lean:Formal.cell_orthogonal": {
+   "dst": "bb3cc0dcf215",
+   "src": "badc75784739"
+  },
+  "modes.C1|lean:Formal.nested_loss": {
+   "dst": "a196031877f3",
+   "src": "badc75784739"
+  },
+  "modes.C1|lean:Formal.persistence_antitone": {
+   "dst": "971b77b113d2",
+   "src": "badc75784739"
+  },
+  "modes.C1|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "badc75784739"
+  },
+  "modes.C1|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "badc75784739"
+  },
+  "modes.C1|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "badc75784739"
+  },
+  "modes.C2|meaning.C12": {
+   "dst": "596da602fed5",
+   "src": "7440fbfc64d5"
+  },
+  "modes.C2|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "7440fbfc64d5"
+  },
+  "modes.C2|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "7440fbfc64d5"
+  },
+  "modes.C2|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "7440fbfc64d5"
+  },
+  "modes.C3|modes.C1": {
+   "dst": "badc75784739",
+   "src": "77b8e19fb4fe"
+  },
+  "modes.C3|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "77b8e19fb4fe"
+  },
+  "modes.C3|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "77b8e19fb4fe"
+  },
+  "modes.C3|modes.D4": {
+   "dst": "094e02d74895",
+   "src": "77b8e19fb4fe"
+  },
+  "modes.C3|modes.S1": {
+   "dst": "f36b79bac8b3",
+   "src": "77b8e19fb4fe"
+  },
+  "modes.C4|lean:Formal.mode_reconstruct": {
+   "dst": "138ced7de129",
+   "src": "056178cfc974"
+  },
+  "modes.C4|modes.C3": {
+   "dst": "77b8e19fb4fe",
+   "src": "056178cfc974"
+  },
+  "modes.C4|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "056178cfc974"
+  },
+  "modes.C4|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "056178cfc974"
+  },
+  "modes.C4|modes.D4": {
+   "dst": "094e02d74895",
+   "src": "056178cfc974"
+  },
+  "modes.C4|modes.D5": {
+   "dst": "cc7416a3e4ac",
+   "src": "056178cfc974"
+  },
+  "modes.C5|modes.C4": {
+   "dst": "056178cfc974",
+   "src": "a39af3f0689c"
+  },
+  "modes.C5|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "a39af3f0689c"
+  },
+  "modes.C5|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "a39af3f0689c"
+  },
+  "modes.C5|modes.D4": {
+   "dst": "094e02d74895",
+   "src": "a39af3f0689c"
+  },
+  "modes.C5|modes.D5": {
+   "dst": "cc7416a3e4ac",
+   "src": "a39af3f0689c"
+  },
+  "modes.C6|lean:Formal.prediction_excess": {
+   "dst": "ccd95bc27b87",
+   "src": "348f390a7bcf"
+  },
+  "modes.C6|meaning.C7": {
+   "dst": "1d2f6503cab5",
+   "src": "348f390a7bcf"
+  },
+  "modes.C6|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "348f390a7bcf"
+  },
+  "modes.C6|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "348f390a7bcf"
+  },
+  "modes.C6|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "348f390a7bcf"
+  },
+  "modes.C6|modes.D6": {
+   "dst": "2a7d4331c4da",
+   "src": "348f390a7bcf"
+  },
+  "modes.C7|meaning.C7": {
+   "dst": "1d2f6503cab5",
+   "src": "dfa55cb6ee78"
+  },
+  "modes.C7|meaning.D10": {
+   "dst": "a81b5839dd42",
+   "src": "dfa55cb6ee78"
+  },
+  "modes.C7|meaning.S8": {
+   "dst": "c44fd8728f63",
+   "src": "dfa55cb6ee78"
+  },
+  "modes.C7|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "dfa55cb6ee78"
+  },
+  "modes.C7|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "dfa55cb6ee78"
+  },
+  "modes.C7|modes.D6": {
+   "dst": "2a7d4331c4da",
+   "src": "dfa55cb6ee78"
+  },
+  "modes.C8|meaning.R1": {
+   "dst": "0577e50088d2",
+   "src": "62ee905667c3"
+  },
+  "modes.C8|meaning.S9": {
+   "dst": "9301ec994d21",
+   "src": "62ee905667c3"
+  },
+  "modes.C8|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "62ee905667c3"
+  },
+  "modes.C8|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "62ee905667c3"
+  },
+  "modes.C9|meaning.R2": {
+   "dst": "9a0cb7e24c59",
+   "src": "bda55eb662ac"
+  },
+  "modes.C9|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "bda55eb662ac"
+  },
+  "modes.C9|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "bda55eb662ac"
+  },
+  "modes.D1|meaning.C5": {
+   "dst": "50f29604dc43",
+   "src": "19f06ed05337"
+  },
+  "modes.D1|meaning.D1": {
+   "dst": "665edcb1c429",
+   "src": "19f06ed05337"
+  },
+  "modes.D1|meaning.D10": {
+   "dst": "a81b5839dd42",
+   "src": "19f06ed05337"
+  },
+  "modes.D1|meaning.D13": {
+   "dst": "3425a4806e0d",
+   "src": "19f06ed05337"
+  },
+  "modes.D1|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "19f06ed05337"
+  },
+  "modes.D1|meaning.S1": {
+   "dst": "20ff5aea1975",
+   "src": "19f06ed05337"
+  },
+  "modes.D2|lean:Formal.CellMean": {
+   "dst": "7ca806667dd4",
+   "src": "e7694223e518"
+  },
+  "modes.D2|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "e7694223e518"
+  },
+  "modes.D2|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "e7694223e518"
+  },
+  "modes.D3|lean:Formal.scoreEnergy": {
+   "dst": "5de21255fb85",
+   "src": "ee36d8ec0f4f"
+  },
+  "modes.D3|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "ee36d8ec0f4f"
+  },
+  "modes.D3|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "ee36d8ec0f4f"
+  },
+  "modes.D4|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "094e02d74895"
+  },
+  "modes.D5|modes.C3": {
+   "dst": "77b8e19fb4fe",
+   "src": "cc7416a3e4ac"
+  },
+  "modes.D5|modes.D4": {
+   "dst": "094e02d74895",
+   "src": "cc7416a3e4ac"
+  },
+  "modes.D6|meaning.D6": {
+   "dst": "a51384d5d4e0",
+   "src": "2a7d4331c4da"
+  },
+  "modes.D6|meaning.D7": {
+   "dst": "8cf2a09c4bd1",
+   "src": "2a7d4331c4da"
+  },
+  "modes.D6|meaning.D8": {
+   "dst": "25db36e17c41",
+   "src": "2a7d4331c4da"
+  },
+  "modes.D6|meaning.D9": {
+   "dst": "d4eb52e3ed14",
+   "src": "2a7d4331c4da"
+  },
+  "modes.D6|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "2a7d4331c4da"
+  },
+  "modes.D6|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "2a7d4331c4da"
+  },
+  "modes.O1|modes.C1": {
+   "dst": "badc75784739",
+   "src": "d06adaa3251d"
+  },
+  "modes.O1|modes.C3": {
+   "dst": "77b8e19fb4fe",
+   "src": "d06adaa3251d"
+  },
+  "modes.O1|modes.C4": {
+   "dst": "056178cfc974",
+   "src": "d06adaa3251d"
+  },
+  "modes.O1|modes.C7": {
+   "dst": "dfa55cb6ee78",
+   "src": "d06adaa3251d"
+  },
+  "modes.O1|modes.C8": {
+   "dst": "62ee905667c3",
+   "src": "d06adaa3251d"
+  },
+  "modes.O2|modes.C1": {
+   "dst": "badc75784739",
+   "src": "4b4c2d83fe5a"
+  },
+  "modes.O2|modes.C3": {
+   "dst": "77b8e19fb4fe",
+   "src": "4b4c2d83fe5a"
+  },
+  "modes.O2|modes.C4": {
+   "dst": "056178cfc974",
+   "src": "4b4c2d83fe5a"
+  },
+  "modes.O2|modes.C5": {
+   "dst": "a39af3f0689c",
+   "src": "4b4c2d83fe5a"
+  },
+  "modes.O2|modes.C9": {
+   "dst": "bda55eb662ac",
+   "src": "4b4c2d83fe5a"
+  },
+  "precision#can-we-resolve-a-tenth-of-the-persistence-scale|precision.C1": {
+   "dst": "ad6b6ab54132",
+   "src": "e23123dfa91f"
+  },
+  "precision#can-we-resolve-a-tenth-of-the-persistence-scale|precision.D1": {
+   "dst": "4bffd3b600e0",
+   "src": "e23123dfa91f"
+  },
+  "precision#which-computation-would-help|precision.C2": {
+   "dst": "77309ed81f20",
+   "src": "b7d4efcbf531"
+  },
+  "precision#which-computation-would-help|precision.D2": {
+   "dst": "2d03215c2cee",
+   "src": "b7d4efcbf531"
+  },
+  "precision.C1|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "ad6b6ab54132"
+  },
+  "precision.C1|conditioning.C9": {
+   "dst": "67956fb6071b",
+   "src": "ad6b6ab54132"
+  },
+  "precision.C1|precision.D1": {
+   "dst": "4bffd3b600e0",
+   "src": "ad6b6ab54132"
+  },
+  "precision.C1|precision.D2": {
+   "dst": "2d03215c2cee",
+   "src": "ad6b6ab54132"
+  },
+  "precision.C2|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "77309ed81f20"
+  },
+  "precision.C2|conditioning.C7": {
+   "dst": "2968f89d3c5c",
+   "src": "77309ed81f20"
+  },
+  "precision.C2|conditioning.C8": {
+   "dst": "2c79aa3d25ef",
+   "src": "77309ed81f20"
+  },
+  "precision.C2|conditioning.C9": {
+   "dst": "67956fb6071b",
+   "src": "77309ed81f20"
+  },
+  "precision.C2|precision.D1": {
+   "dst": "4bffd3b600e0",
+   "src": "77309ed81f20"
+  },
+  "precision.C2|precision.D2": {
+   "dst": "2d03215c2cee",
+   "src": "77309ed81f20"
+  },
+  "precision.D1|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "4bffd3b600e0"
+  },
+  "precision.D1|meaning.D1": {
+   "dst": "665edcb1c429",
+   "src": "4bffd3b600e0"
+  },
+  "precision.D1|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "4bffd3b600e0"
+  },
+  "precision.D1|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "4bffd3b600e0"
+  },
+  "precision.D1|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "4bffd3b600e0"
+  },
+  "precision.D1|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "4bffd3b600e0"
+  },
+  "precision.D2|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "2d03215c2cee"
+  },
+  "precision.D2|conditioning.C5": {
+   "dst": "0bcce5346596",
+   "src": "2d03215c2cee"
+  },
+  "precision.D2|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "2d03215c2cee"
+  },
+  "precision.D2|conditioning.C9": {
+   "dst": "67956fb6071b",
+   "src": "2d03215c2cee"
+  },
+  "precision.D2|conditioning.D2": {
+   "dst": "e209892ee695",
+   "src": "2d03215c2cee"
+  },
+  "precision.D2|conditioning.D3": {
+   "dst": "23996596bf79",
+   "src": "2d03215c2cee"
+  },
+  "precision.D2|precision.D1": {
+   "dst": "4bffd3b600e0",
+   "src": "2d03215c2cee"
+  },
+  "roadmap#formal.later.finish-lean-coverage|conditioning.C1": {
+   "dst": "7f686aeadf23",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|conditioning.C10": {
+   "dst": "811e013162fb",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|conditioning.C9": {
+   "dst": "67956fb6071b",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|meaning.C11": {
+   "dst": "bc4a085e23c7",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|meaning.C15": {
+   "dst": "84b3dd269afe",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|meaning.C7": {
+   "dst": "1d2f6503cab5",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|meaning.D6": {
+   "dst": "a51384d5d4e0",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|meaning.M1": {
+   "dst": "66701fba0623",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|meaning.T1": {
+   "dst": "94934370b147",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|meaning.T3": {
+   "dst": "375a20b70218",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|meaning.T4": {
+   "dst": "c72eb255bafe",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|modes.C1": {
+   "dst": "badc75784739",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|modes.C3": {
+   "dst": "77b8e19fb4fe",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|modes.C4": {
+   "dst": "056178cfc974",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|modes.C6": {
+   "dst": "348f390a7bcf",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|modes.D2": {
+   "dst": "e7694223e518",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.finish-lean-coverage|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "f90a2b2fc739"
+  },
+  "roadmap#formal.later.masking-regime-sensitivity|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "3060c5379f6e"
+  },
+  "roadmap#formal.open.dependence-on-the-construction|meaning.C11": {
+   "dst": "bc4a085e23c7",
+   "src": "8ea655b7f4f9"
+  },
+  "roadmap#formal.open.dependence-on-the-construction|robustness.C1": {
+   "dst": "47ccdbb2f24f",
+   "src": "8ea655b7f4f9"
+  },
+  "roadmap#formal.open.dependence-on-the-construction|robustness.C2": {
+   "dst": "5575acadd6c3",
+   "src": "8ea655b7f4f9"
+  },
+  "roadmap#formal.open.dependence-on-the-construction|robustness.C3": {
+   "dst": "c7e68ebf2878",
+   "src": "8ea655b7f4f9"
+  },
+  "roadmap#formal.open.dependence-on-the-construction|robustness.D1": {
+   "dst": "2e569d472437",
+   "src": "8ea655b7f4f9"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|conditioning.C10": {
+   "dst": "811e013162fb",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|conditioning.C11": {
+   "dst": "6a5920f42f76",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|conditioning.C13": {
+   "dst": "6d4bdaa8c02e",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|conditioning.C14": {
+   "dst": "0a37a8b1cf72",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|conditioning.C2": {
+   "dst": "8386d97571d2",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|conditioning.C4": {
+   "dst": "c815852812b6",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|conditioning.C7": {
+   "dst": "2968f89d3c5c",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|conditioning.C8": {
+   "dst": "2c79aa3d25ef",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|conditioning.C9": {
+   "dst": "67956fb6071b",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|edits.C1": {
+   "dst": "c3be11992c90",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|edits.C2": {
+   "dst": "71e042c2c545",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|modes.C11": {
+   "dst": "60cd24a1e04b",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|modes.C13": {
+   "dst": "401f286bcda4",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|modes.D6": {
+   "dst": "2a7d4331c4da",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|precision.C1": {
+   "dst": "ad6b6ab54132",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|precision.C2": {
+   "dst": "77309ed81f20",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|staged.C1": {
+   "dst": "78ab9b8ddfa3",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.precision-of-the-model-only-answer|staged.C2": {
+   "dst": "f7ad822c02c4",
+   "src": "f74797be163a"
+  },
+  "roadmap#formal.open.the-prior|meaning.C12": {
+   "dst": "596da602fed5",
+   "src": "b05e13cc91bc"
+  },
+  "roadmap#formal.open.the-prior|meaning.C14": {
+   "dst": "f71307077711",
+   "src": "b05e13cc91bc"
+  },
+  "roadmap#formal.open.the-prior|meaning.C15": {
+   "dst": "84b3dd269afe",
+   "src": "b05e13cc91bc"
+  },
+  "roadmap#formal.open.the-prior|meaning.C7": {
+   "dst": "1d2f6503cab5",
+   "src": "b05e13cc91bc"
+  },
+  "roadmap#formal.open.the-prior|meaning.D10": {
+   "dst": "a81b5839dd42",
+   "src": "b05e13cc91bc"
+  },
+  "roadmap#formal.open.the-prior|meaning.D17": {
+   "dst": "73a9e3459e5d",
+   "src": "b05e13cc91bc"
+  },
+  "roadmap#formal.open.the-prior|modes.C10": {
+   "dst": "900d7243f607",
+   "src": "b05e13cc91bc"
+  },
+  "roadmap#formal.open.the-prior|modes.C2": {
+   "dst": "7440fbfc64d5",
+   "src": "b05e13cc91bc"
+  },
+  "roadmap#formal.open.the-prior|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "b05e13cc91bc"
+  },
+  "roadmap#formal.open.where-the-split-lies|meaning.A3": {
+   "dst": "40f34ece8a9b",
+   "src": "4a08562c5e42"
+  },
+  "roadmap#formal.open.where-the-split-lies|meaning.C10": {
+   "dst": "ae427ca675a4",
+   "src": "4a08562c5e42"
+  },
+  "roadmap#formal.open.where-the-split-lies|meaning.C16": {
+   "dst": "5898dd705683",
+   "src": "4a08562c5e42"
+  },
+  "roadmap#formal.open.where-the-split-lies|meaning.D11": {
+   "dst": "4ed7f581b895",
+   "src": "4a08562c5e42"
+  },
+  "roadmap#formal.open.where-the-split-lies|modes.A1": {
+   "dst": "71b99251ff3c",
+   "src": "4a08562c5e42"
+  },
+  "roadmap#formal.open.where-the-split-lies|modes.C12": {
+   "dst": "99f29cdddd2c",
+   "src": "4a08562c5e42"
+  },
+  "roadmap#formal.open.where-the-split-lies|modes.C3": {
+   "dst": "77b8e19fb4fe",
+   "src": "4a08562c5e42"
+  },
+  "roadmap#formal.open.where-the-split-lies|modes.C4": {
+   "dst": "056178cfc974",
+   "src": "4a08562c5e42"
+  },
+  "roadmap#formal.open.where-the-split-lies|modes.C5": {
+   "dst": "a39af3f0689c",
+   "src": "4a08562c5e42"
+  },
+  "roadmap#formal.open.where-the-split-lies|modes.D4": {
+   "dst": "094e02d74895",
+   "src": "4a08562c5e42"
+  },
+  "roadmap#formal.open.where-the-split-lies|modes.D5": {
+   "dst": "cc7416a3e4ac",
+   "src": "4a08562c5e42"
+  },
+  "roadmap#narrative.later.masking-regime-sensitivity|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "a4945038a2e0"
+  },
+  "robustness#a-test-for-dependence-on-the-construction|robustness.C1": {
+   "dst": "47ccdbb2f24f",
+   "src": "36ddf5344dae"
+  },
+  "robustness#a-test-for-dependence-on-the-construction|robustness.C2": {
+   "dst": "5575acadd6c3",
+   "src": "36ddf5344dae"
+  },
+  "robustness#a-test-for-dependence-on-the-construction|robustness.C3": {
+   "dst": "c7e68ebf2878",
+   "src": "36ddf5344dae"
+  },
+  "robustness#a-test-for-dependence-on-the-construction|robustness.D1": {
+   "dst": "2e569d472437",
+   "src": "36ddf5344dae"
+  },
+  "robustness#the-same-model-can-give-different-answers|robustness.C4": {
+   "dst": "7e24e19fe272",
+   "src": "fce2b8925dd6"
+  },
+  "robustness.C1|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "47ccdbb2f24f"
+  },
+  "robustness.C1|meaning.L3": {
+   "dst": "8ec67849bcd4",
+   "src": "47ccdbb2f24f"
+  },
+  "robustness.C1|meaning.S1": {
+   "dst": "20ff5aea1975",
+   "src": "47ccdbb2f24f"
+  },
+  "robustness.C1|robustness.D1": {
+   "dst": "2e569d472437",
+   "src": "47ccdbb2f24f"
+  },
+  "robustness.C1|robustness.D2": {
+   "dst": "6eef951fd401",
+   "src": "47ccdbb2f24f"
+  },
+  "robustness.C2|conditioning.C1": {
+   "dst": "7f686aeadf23",
+   "src": "5575acadd6c3"
+  },
+  "robustness.C2|conditioning.C2": {
+   "dst": "8386d97571d2",
+   "src": "5575acadd6c3"
+  },
+  "robustness.C2|robustness.D1": {
+   "dst": "2e569d472437",
+   "src": "5575acadd6c3"
+  },
+  "robustness.C2|robustness.D2": {
+   "dst": "6eef951fd401",
+   "src": "5575acadd6c3"
+  },
+  "robustness.C3|conditioning.C8": {
+   "dst": "2c79aa3d25ef",
+   "src": "c7e68ebf2878"
+  },
+  "robustness.C3|modes.C6": {
+   "dst": "348f390a7bcf",
+   "src": "c7e68ebf2878"
+  },
+  "robustness.C3|robustness.C1": {
+   "dst": "47ccdbb2f24f",
+   "src": "c7e68ebf2878"
+  },
+  "robustness.C3|robustness.C2": {
+   "dst": "5575acadd6c3",
+   "src": "c7e68ebf2878"
+  },
+  "robustness.C3|robustness.D1": {
+   "dst": "2e569d472437",
+   "src": "c7e68ebf2878"
+  },
+  "robustness.C4|modes.C11": {
+   "dst": "60cd24a1e04b",
+   "src": "7e24e19fe272"
+  },
+  "robustness.C4|robustness.C2": {
+   "dst": "5575acadd6c3",
+   "src": "7e24e19fe272"
+  },
+  "robustness.C4|robustness.C3": {
+   "dst": "c7e68ebf2878",
+   "src": "7e24e19fe272"
+  },
+  "robustness.C4|robustness.D1": {
+   "dst": "2e569d472437",
+   "src": "7e24e19fe272"
+  },
+  "robustness.C4|robustness.D2": {
+   "dst": "6eef951fd401",
+   "src": "7e24e19fe272"
+  },
+  "robustness.D1|conditioning.C1": {
+   "dst": "7f686aeadf23",
+   "src": "2e569d472437"
+  },
+  "robustness.D1|conditioning.C2": {
+   "dst": "8386d97571d2",
+   "src": "2e569d472437"
+  },
+  "robustness.D1|conditioning.D1": {
+   "dst": "884138dd9f13",
+   "src": "2e569d472437"
+  },
+  "robustness.D1|meaning.D2": {
+   "dst": "09014d92d97e",
+   "src": "2e569d472437"
+  },
+  "robustness.D1|meaning.D6": {
+   "dst": "a51384d5d4e0",
+   "src": "2e569d472437"
+  },
+  "robustness.D1|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "2e569d472437"
+  },
+  "robustness.D1|modes.D3": {
+   "dst": "ee36d8ec0f4f",
+   "src": "2e569d472437"
+  },
+  "robustness.D2|meaning.D3": {
+   "dst": "514d0b5e71b0",
+   "src": "6eef951fd401"
+  },
+  "robustness.D2|meaning.D6": {
+   "dst": "a51384d5d4e0",
+   "src": "6eef951fd401"
+  },
+  "robustness.D2|robustness.D1": {
+   "dst": "2e569d472437",
+   "src": "6eef951fd401"
+  },
+  "staged#did-resampling-help|staged.C2": {
+   "dst": "f7ad822c02c4",
+   "src": "8ac2db92efa0"
+  },
+  "staged#did-resampling-help|staged.D2": {
+   "dst": "d9cf7e15528e",
+   "src": "8ac2db92efa0"
+  },
+  "staged#does-the-pilot-result-carry-across-words|staged.C1": {
+   "dst": "78ab9b8ddfa3",
+   "src": "2cd0f29262b1"
+  },
+  "staged#does-the-pilot-result-carry-across-words|staged.D1": {
+   "dst": "8470b99e2238",
+   "src": "2cd0f29262b1"
+  },
+  "staged.C1|conditioning.C11": {
+   "dst": "6a5920f42f76",
+   "src": "78ab9b8ddfa3"
+  },
+  "staged.C1|conditioning.C9": {
+   "dst": "67956fb6071b",
+   "src": "78ab9b8ddfa3"
+  },
+  "staged.C1|precision.C1": {
+   "dst": "ad6b6ab54132",
+   "src": "78ab9b8ddfa3"
+  },
+  "staged.C1|staged.D1": {
+   "dst": "8470b99e2238",
+   "src": "78ab9b8ddfa3"
+  },
+  "staged.C1|staged.D2": {
+   "dst": "d9cf7e15528e",
+   "src": "78ab9b8ddfa3"
+  },
+  "staged.C2|conditioning.C11": {
+   "dst": "6a5920f42f76",
+   "src": "f7ad822c02c4"
+  },
+  "staged.C2|conditioning.C6": {
+   "dst": "52a2e455c178",
+   "src": "f7ad822c02c4"
+  },
+  "staged.C2|conditioning.C9": {
+   "dst": "67956fb6071b",
+   "src": "f7ad822c02c4"
+  },
+  "staged.C2|staged.D1": {
+   "dst": "8470b99e2238",
+   "src": "f7ad822c02c4"
+  },
+  "staged.C2|staged.D2": {
+   "dst": "d9cf7e15528e",
+   "src": "f7ad822c02c4"
+  },
+  "staged.D1|modes.C2": {
+   "dst": "7440fbfc64d5",
+   "src": "8470b99e2238"
+  },
+  "staged.D1|modes.D1": {
+   "dst": "19f06ed05337",
+   "src": "8470b99e2238"
+  },
+  "staged.D1|precision.D1": {
+   "dst": "4bffd3b600e0",
+   "src": "8470b99e2238"
+  },
+  "staged.D2|conditioning.C9": {
+   "dst": "67956fb6071b",
+   "src": "d9cf7e15528e"
+  },
+  "staged.D2|conditioning.D4": {
+   "dst": "f0023f1c101b",
+   "src": "d9cf7e15528e"
+  },
+  "staged.D2|precision.D2": {
+   "dst": "2d03215c2cee",
+   "src": "d9cf7e15528e"
+  },
+  "staged.D2|staged.D1": {
+   "dst": "8470b99e2238",
+   "src": "d9cf7e15528e"
+  }
+ },
+ "migration": {
+  "archive": "agent/pre-port-2026-12-12.zip",
+  "previousChecker": "3.2"
+ },
+ "version": 2
+}

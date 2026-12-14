@@ -86,6 +86,13 @@ theorem represents_extend {m : ℕ} (F : FixedFunctions K m) (hB : 0 < F.B) {mc 
     | last => simp only [Fin.snoc_last]; rw [abs_of_pos hB, mul_one]
     | cast j => simp only [Fin.snoc_castSucc]; exact ha j
 
+/-- C15 (iii). The enlarged radius is an ordinary norm bound even when it
+lies outside the small-effect regime. -/
+theorem shift_radius {mc δ : K → ℝ} {κ d : ℝ}
+    (hm : ∀ x, |mc x| ≤ κ) (hd : ∀ x, |δ x| ≤ d) (x : K) :
+    |mc x + δ x| ≤ κ + d :=
+  (abs_add_le _ _).trans (add_le_add (hm x) (hd x))
+
 end Shift
 
 end

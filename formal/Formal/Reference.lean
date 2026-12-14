@@ -17,6 +17,17 @@ noncomputable section
 
 variable {V : Type*} [Fintype V]
 
+/-- M1. Factor the normalised bridge before imposing any small-effect bound. -/
+theorem markov_bridge {π : V → ℝ} {Pc u : V → V → ℝ}
+    (hP : ∀ a x, Pc a x = π x * (1 + u a x)) (hsymm : ∀ a x, u a x = u x a)
+    (a b x : V) :
+    Pc a x * Pc x b / (∑ y, Pc a y * Pc y b) =
+      π x * (1 + u a x) * (1 + u b x) / ((∑ y, Pc a y * Pc y b) / π b) := by
+  have he : Pc a x * Pc x b = π x * (1 + u a x) * (1 + u b x) * π b := by
+    rw [hP a x, hP x b, hsymm x b]
+    ring
+  rw [he, div_div_eq_mul_div]
+
 /-- M1: in the Markov model, meaning at reach `c` is `u_a + u_b` up to a constant and an
 error at most `2 (u_a² + u_b²)`. -/
 theorem markov_reach [Nonempty V] {π : V → ℝ} (hπ : ∀ x, 0 < π x) {Pc u : V → V → ℝ}
@@ -189,6 +200,18 @@ theorem emission {m : ℕ} {L : Type*} [Fintype L] (π : L → ℝ) (φ : Fin m 
   congr 1
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [Finset.mul_sum]
+
+/-- T4. Divide the channel-weighted coefficients by the word marginal, on its support. -/
+theorem emission_normalized {m : ℕ} {L : Type*} [Fintype L] (π : L → ℝ)
+    (φ : Fin m → L → ℝ) (a : Fin m → ℝ) (E : L → V → ℝ) (x : V)
+    (hx : 0 < ∑ l, π l * E l x) :
+    ∑ l, π l * (1 + ∑ i, a i * φ i l) * E l x =
+      (∑ l, π l * E l x) * (1 + ∑ i, a i *
+        ((∑ l, π l * φ i l * E l x) / ∑ l, π l * E l x)) := by
+  rw [emission, mul_add, mul_one, Finset.mul_sum]
+  congr 1
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  field_simp
 
 end
 

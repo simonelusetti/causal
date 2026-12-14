@@ -6,3 +6,11 @@ import Formal.Joint
 import Formal.Reference
 import Formal.TreeCount
 import Formal.Prior
+import Formal.Modes
+import Formal.Conditioning
+import Formal.FreeLaw
+import Formal.FreeSweep
+import Formal.PathBounds
+import Formal.PersistenceBounds
+import Formal.Intervals
+import Formal.Histories
